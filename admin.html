@@ -429,6 +429,14 @@
             <option value="10">Week 10</option>
             <option value="11">Week 11</option>
             <option value="12">Week 12</option>
+            <option value="13">Week 13</option>
+            <option value="14">Week 14</option>
+            <option value="15">Week 15</option>
+            <option value="16">Week 16</option>
+            <option value="17">Week 17</option>
+            <option value="18">Week 18</option>
+            <option value="19">Week 19</option>
+            <option value="20">Week 20</option>
           </select>
         </div>
         <div class="form-group">
@@ -1683,12 +1691,27 @@
       return term === f.name || term === f.shortName || term === f.displayName || term === f.abbreviation;
     }
 
+    // Plain substring matching let "kentucky" match "W Kentucky" / "Western
+    // Kentucky Hilltoppers" (and "georgia" match "Georgia Tech", etc.), so on
+    // a week the picked team wasn't in ESPN's feed, its pick got graded
+    // against a different team's game. Names now only fuzzy-match when one
+    // starts with the other and what's left over is nothing, punctuation
+    // (e.g. a stray non-ASCII minus sign), or the team's mascot.
+    function namesLooselyMatch(term, field, mascot) {
+      if (!term || !field) return false;
+      const [shorter, longer] = term.length <= field.length ? [term, field] : [field, term];
+      if (!longer.startsWith(shorter)) return false;
+      const rest = longer.slice(shorter.length).trim();
+      return rest === '' || !/[a-z]/.test(rest) || rest === mascot;
+    }
+
     function teamMatchesFuzzy(term, team) {
       if (!term) return false;
       const f = teamFields(team);
       return f.name.includes(term) || term.includes(f.name) ||
-             f.shortName.includes(term) || term.includes(f.shortName) ||
-             f.displayName.includes(term) || f.abbreviation === term;
+             namesLooselyMatch(term, f.shortName, f.name) ||
+             namesLooselyMatch(term, f.displayName, f.name) ||
+             f.abbreviation === term;
     }
 
     // Finds the ESPN event matching any of searchTerms, preferring an event

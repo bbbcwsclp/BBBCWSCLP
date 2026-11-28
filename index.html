@@ -722,12 +722,27 @@
       return term === f.name || term === f.shortName || term === f.displayName || term === f.abbreviation;
     }
 
+    // Plain substring matching let "kentucky" match "W Kentucky" / "Western
+    // Kentucky Hilltoppers" (and "georgia" match "Georgia Tech", etc.), so on
+    // a week the picked team wasn't in ESPN's feed, its pick got graded
+    // against a different team's game. Names now only fuzzy-match when one
+    // starts with the other and what's left over is nothing, punctuation
+    // (e.g. a stray non-ASCII minus sign), or the team's mascot.
+    function namesLooselyMatch(term, field, mascot) {
+      if (!term || !field) return false;
+      const [shorter, longer] = term.length <= field.length ? [term, field] : [field, term];
+      if (!longer.startsWith(shorter)) return false;
+      const rest = longer.slice(shorter.length).trim();
+      return rest === '' || !/[a-z]/.test(rest) || rest === mascot;
+    }
+
     function teamMatchesFuzzy(term, team) {
       if (!term) return false;
       const f = teamFields(team);
       return f.name.includes(term) || term.includes(f.name) ||
-             f.shortName.includes(term) || term.includes(f.shortName) ||
-             f.displayName.includes(term) || f.abbreviation === term;
+             namesLooselyMatch(term, f.shortName, f.name) ||
+             namesLooselyMatch(term, f.displayName, f.name) ||
+             f.abbreviation === term;
     }
 
     // Finds the ESPN event matching any of searchTerms, preferring an event
@@ -982,6 +997,19 @@
       return b.winPct - a.winPct;
     }
 
+    // Whether an ESPN event falls within a week's dates: from 2 days before
+    // its start_date (same allowance as the admin page's week lookups) up to
+    // the next week's start_date 7 days later. Weeks without a start_date
+    // accept every event.
+    function eventIsInWeek(ev, weekObj) {
+      if (!weekObj?.start_date) return true;
+      const start = new Date(`${weekObj.start_date}T00:00:00`);
+      const from = new Date(start); from.setDate(from.getDate() - 2);
+      const to = new Date(start); to.setDate(to.getDate() + 7);
+      const t = new Date(ev.date);
+      return t >= from && t < to;
+    }
+
     // Determines which week is "current" for the main page.
     //   1. A week explicitly marked status = 'open' always wins, regardless of
     //      date — this is the manual override / escape hatch from the admin panel.
@@ -1151,6 +1179,11 @@
           });
         }
       }
+
+      // ESPN's "current week" can roll past ours (e.g. the site's week hasn't
+      // been advanced yet), and then a team's NEXT game would get graded as
+      // this week's pick. Only games within this week's dates count.
+      espnEvents = espnEvents.filter(ev => eventIsInWeek(ev, currentWeek));
 
       const picks = picksRes.data || [];
       cachedData.allPicks = picks;
