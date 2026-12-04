@@ -21,7 +21,7 @@ BBBCWSCLP is the league's home: weekly results, standings, season history, a Hal
 
 ## Capabilities and Constraints
 - Static HTML pages, each with its own inline CSS and JS: `index.html` (Weekly), `standings.html`, `season.html`, `halloffame.html`, `scores.html`, `admin.html`.
-- Files prefixed `og` and the files `test.html` and `nonweek0admin.html` appear to be older or experimental copies. Whether they are still in use is undecided.
+- Files prefixed `og` appear to be older copies. Whether they are still in use is undecided. (`test.html` and `nonweek0admin.html` were deleted.)
 
 ## Brand Commitments
 - The name **BBBCWSCLP** stays exactly as written.
