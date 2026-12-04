@@ -137,15 +137,29 @@
       position: relative;
     }
     .card h2 {
-      font-family: var(--font-label);
-      font-weight: 700;
-      font-size: 1.1rem;
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: 1.55rem;
+      line-height: 1.1;
       text-transform: uppercase;
-      letter-spacing: 0.8px;
+      letter-spacing: 0.5px;
       margin-bottom: 1rem;
       border-bottom: 1px solid var(--border);
       padding-bottom: 0.6rem;
       color: var(--text);
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0.25rem 0.6rem;
+    }
+    .card h2 .step { color: var(--accent); }
+    .h2-week {
+      margin-left: auto;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0;
     }
 
     .form-group { margin-bottom: 1.1rem; }
@@ -216,6 +230,26 @@
       width: 100%;
     }
     button:hover { background-color: #ffc457; transform: translateY(-1px); }
+    button:disabled, button:disabled:hover { opacity: 0.5; cursor: not-allowed; transform: none; background-color: var(--accent); }
+
+    /* One amber action per card; everything else is outlined. */
+    .btn-secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid #34474f;
+    }
+    .btn-secondary:hover { background: rgba(255, 176, 32, 0.08); border-color: var(--accent); }
+    .btn-secondary:disabled, .btn-secondary:disabled:hover { background: transparent; border-color: #34474f; }
+    .btn-clear {
+      width: auto;
+      flex-shrink: 0;
+      min-height: 44px;
+      padding: 0 1rem;
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid #34474f;
+    }
+    .btn-clear:hover { background: rgba(255, 77, 77, 0.1); border-color: var(--danger); color: var(--text); transform: none; }
 
     table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; font-size: 0.85rem; }
     th, td { text-align: left; padding: 0.4rem 0.25rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
@@ -229,48 +263,102 @@
     }
     td { font-family: var(--font-label); }
 
-    .row-selection { width: 100%; padding: 0.35rem; font-size: 0.85rem; }
-    .row-result { width: 65px; padding: 0.35rem 0.1rem; font-size: 0.8rem; font-family: var(--font-mono); font-weight: 700; text-align: center; }
+    .picks-table .c-who { width: 12%; }
+    .picks-table .c-parlay { width: 12%; text-align: center; }
+    .picks-table .c-res { width: 15%; }
+    .picks-table .c-del { width: 12%; text-align: right; }
+    .picks-table td.c-who strong { font-family: var(--font-display); font-weight: 400; font-size: 1.15rem; letter-spacing: 0.5px; }
+    .picks-table tr { transition: background 0.2s; }
+    .picks-table tr.is-dirty { background: rgba(255, 176, 32, 0.08); }
+    .picks-table tr.is-failed { background: rgba(255, 77, 77, 0.12); }
+
+    .row-selection { width: 100%; min-height: 40px; padding: 0.4rem 0.55rem; font-size: 0.95rem; }
+    .row-result { width: 72px; min-height: 40px; padding: 0.35rem 1.6rem 0.35rem 0.6rem; background-position: right 0.4rem center; font-size: 1rem; font-family: var(--font-label); font-weight: 700; }
     .row-result.res-select-W { background-color: rgba(52, 214, 122, 0.12); border-color: rgba(52, 214, 122, 0.4); color: var(--success); }
     .row-result.res-select-L { background-color: rgba(255, 77, 77, 0.12); border-color: rgba(255, 77, 77, 0.4); color: var(--danger); }
     .row-result.res-select-D { background-color: rgba(79, 184, 255, 0.12); border-color: rgba(79, 184, 255, 0.4); color: var(--warning); }
 
-    .delete-btn {
-      width: 48px;
-      background-color: var(--danger);
-      color: var(--text);
-      border-radius: 6px;
-      display: flex;
+    .parlay-toggle {
+      display: inline-flex;
       align-items: center;
+      gap: 0.45rem;
+      min-height: 40px;
+      min-width: 40px;
       justify-content: center;
-      flex-shrink: 0;
+      margin: 0;
+      cursor: pointer;
+      text-transform: none;
+      letter-spacing: 0;
+      font-size: 0.95rem;
+      color: var(--text-muted);
     }
-    .delete-btn:hover { background-color: #ff6b6b; }
-
-    table tbody .delete-btn {
-      width: 28px;
-      height: 28px;
-      padding: 0;
-      font-size: 0.75rem;
-      border-radius: 4px;
-    }
-
+    .parlay-toggle span { display: none; }
     table input[type="checkbox"].row-parlay {
-      width: 16px;
-      height: 16px;
+      width: 20px;
+      height: 20px;
       cursor: pointer;
       accent-color: var(--accent);
+    }
+
+    .row-delete {
+      width: auto;
+      min-height: 40px;
+      padding: 0 0.75rem;
+      background: transparent;
+      border: 1px solid rgba(255, 77, 77, 0.45);
+      color: #ff7a7a;
+      font-size: 0.8rem;
+    }
+    .row-delete:hover { background: rgba(255, 77, 77, 0.14); border-color: var(--danger); color: var(--text); transform: none; }
+
+    .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .empty-note { text-align: center; color: var(--text-muted); padding: 1rem; }
+
+    /* Phones: each pick becomes a two-line card instead of a squeezed table row. */
+    @media (max-width: 600px) {
+      .card { padding: 1.1rem; }
+      input, select, textarea { font-size: 16px !important; }
+      .accordion-content { padding: 0.25rem 0.75rem 0.5rem; }
+      .picks-table thead { display: none; }
+      .picks-table, .picks-table tbody { display: block; }
+      .picks-table tr {
+        display: grid;
+        grid-template-columns: auto 1fr auto auto;
+        align-items: center;
+        gap: 0.5rem 0.6rem;
+        margin: 0 -0.5rem;
+        padding: 0.75rem 0.5rem;
+        border-bottom: 1px solid var(--border);
+        border-radius: 6px;
+      }
+      .picks-table td { border: 0; padding: 0; width: auto !important; }
+      .picks-table td.c-who { grid-column: 1; grid-row: 1; min-width: 2.2rem; }
+      .picks-table td.c-sel { grid-column: 2 / -1; grid-row: 1; }
+      .picks-table td.c-parlay { grid-column: 1 / 3; grid-row: 2; text-align: left; }
+      .picks-table td.c-res { grid-column: 3; grid-row: 2; }
+      .picks-table td.c-del { grid-column: 4; grid-row: 2; }
+      .parlay-toggle { justify-content: flex-start; }
+      .parlay-toggle span { display: inline; }
     }
 
     .msg {
       margin-top: 0.75rem;
       font-family: var(--font-label);
-      font-size: 0.9rem;
-      text-align: center;
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-align: left;
       border-radius: 6px;
-      padding: 0.4rem;
-      transition: all 0.3s ease;
+      padding: 0.6rem 0.8rem;
+      white-space: pre-line;
+      border: 1px solid transparent;
     }
+    .msg:empty { display: none; }
+    .msg-ok { background: rgba(52, 214, 122, 0.12); border-color: rgba(52, 214, 122, 0.3); color: var(--success); }
+    .msg-err { background: rgba(255, 77, 77, 0.12); border-color: rgba(255, 77, 77, 0.35); color: #ff8a8a; }
+    .msg-warn { background: rgba(255, 176, 32, 0.1); border-color: rgba(255, 176, 32, 0.3); color: var(--text); }
+    .msg-info { background: rgba(124, 138, 144, 0.1); color: var(--text-muted); }
+    .msg ul { margin: 0.4rem 0 0 1.1rem; font-weight: 500; white-space: normal; }
+    .msg li + li { margin-top: 0.2rem; }
 
     .table-header-action { display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1rem; }
     .table-header-action h2 { margin-bottom: 0; border-bottom: none; padding-bottom: 0; }
@@ -283,17 +371,18 @@
     }
     .btn-row button {
       width: 100%;
+      min-height: 44px;
       padding: 0.6rem 0.5rem;
-      font-size: 0.78rem;
-      white-space: nowrap;
+      font-size: 0.9rem;
     }
-
-    .btn-batch { background-color: var(--success); color: var(--bg); }
-    .btn-batch:hover { background-color: #4fe092; }
-    .btn-autograde { background-color: var(--warning); color: var(--bg); }
-    .btn-autograde:hover { background-color: #72c8ff; }
-    .btn-gold { background-color: var(--gold); color: var(--bg); }
-    .btn-gold:hover { background-color: #ffc457; }
+    .card-note {
+      font-family: var(--font-label);
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+      margin-top: 0.5rem;
+    }
+    .parlay-block { border-top: 1px solid var(--border); padding-top: 0.9rem; margin-bottom: 1.1rem; }
 
     /* Collapsible Week Accordions styling */
     details.week-accordion {
@@ -359,33 +448,41 @@
 
     .live-score-tag {
       font-family: var(--font-mono);
-      font-size: 0.68rem;
+      font-size: 0.72rem;
       color: var(--accent);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 250px;
-      display: block;
+      max-width: 100%;
+      margin-top: 0.3rem;
     }
 
     .sticky-action-bar {
       position: fixed;
-      bottom: -80px;
+      bottom: 0;
       left: 0;
       right: 0;
-      background: rgba(10, 14, 16, 0.95);
+      transform: translateY(110%);
+      background: rgba(10, 14, 16, 0.96);
       backdrop-filter: blur(5px);
-      border-top: 1px solid var(--border);
-      padding: 1rem;
+      border-top: 1px solid var(--accent);
+      padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
       display: flex;
-      justify-content: center;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.4rem;
       box-shadow: 0 -4px 12px rgba(0,0,0,0.5);
-      transition: bottom 0.3s ease;
+      transition: transform 0.25s ease-out;
       z-index: 100;
     }
 
     .sticky-action-bar.visible {
-      bottom: 0;
+      transform: none;
+    }
+    .sticky-note { font-family: var(--font-label); font-weight: 600; color: #ff8a8a; font-size: 0.95rem; text-align: center; }
+    .sticky-note:empty { display: none; }
+    @media (prefers-reduced-motion: reduce) {
+      .sticky-action-bar { transition: none; }
     }
 
     .sticky-action-bar button {
@@ -448,7 +545,7 @@
 
     <!-- Create / Manage Week Card -->
     <div class="card">
-      <h2>1. Open or Close a Week</h2>
+      <h2><span class="step">1</span> Open or close a week</h2>
       <form id="week-form">
         <div class="form-group">
           <label for="week-number-select">Week Number to Create/Update</label>
@@ -492,75 +589,78 @@
           <label for="week-slip-link">Courtside Slip Link URL</label>
           <div class="input-with-action">
             <input type="text" id="week-slip-link" autocomplete="off" placeholder="https://courtside.app/...">
-            <button type="button" class="delete-btn" onclick="clearWeekLink('slip')" title="Clear Slip Link">✕</button>
+            <button type="button" class="btn-clear" onclick="clearWeekLink('slip')" aria-label="Clear the Courtside slip link">Clear</button>
           </div>
         </div>
         <div class="form-group">
           <label for="week-gambly-link">Gambly Link URL</label>
           <div class="input-with-action">
             <input type="text" id="week-gambly-link" autocomplete="off" placeholder="https://gambly.com...">
-            <button type="button" class="delete-btn" onclick="clearWeekLink('gambly')" title="Clear Gambly Link">✕</button>
+            <button type="button" class="btn-clear" onclick="clearWeekLink('gambly')" aria-label="Clear the Gambly link">Clear</button>
           </div>
         </div>
-        <button type="submit">Save Week Details</button>
-        <div id="week-msg" class="msg"></div>
+        <button type="submit">Save week details</button>
+        <div id="week-msg" class="msg" role="status"></div>
       </form>
     </div>
 
     <!-- Add New Pick Card (Bulk Only) -->
     <div class="card">
-      <h2>2. Paste Group Chat</h2>
+      <h2><span class="step">2</span> Paste group chat <span class="h2-week selected-week">–</span></h2>
       <div class="form-group">
-        <label for="bulk-picks-input">Bulk Add Picks (one per line, added to Week <span id="bulk-week-label">–</span> from Step 1)</label>
+        <label for="bulk-picks-input">Picks, one per line. They go into the week picked in step 1.</label>
         <textarea id="bulk-picks-input" rows="5" placeholder="WS: Alabama -7.5&#10;AH: Florida State TT o47.5&#10;DS: Michigan -90" style="width: 100%; padding: 0.7rem 0.85rem; background: var(--card-inner); border: 1px solid var(--border); border-radius: 6px; color: var(--text); font-family: var(--font-mono); font-size: 0.85rem; resize: vertical;"></textarea>
-        <p style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-muted); margin-top: 0.4rem;">
-          Format: "INITIALS: selection" per line. Stray "Week N" header lines are ignored automatically. A player with no pick yet this week gets added; a player who already has a pick with the same text is skipped; a player who already has a pick with different text gets updated to the new selection.
+        <p class="card-note">
+          Write each line as <strong>INITIALS: selection</strong>. "Week N" header lines are ignored. A new player's pick is added, a changed pick is updated, and an unchanged one is skipped. Lines that can't be added stay in the box so you can fix them.
         </p>
-        <button type="button" id="bulk-add-btn" class="btn-batch" style="margin-top: 0.75rem;" onclick="bulkAddPicks()">📋 Bulk Add Picks</button>
-        <div id="bulk-picks-result" class="msg"></div>
+        <button type="button" id="bulk-add-btn" style="margin-top: 0.9rem;" onclick="bulkAddPicks()">Add picks</button>
+        <div id="bulk-picks-result" class="msg" role="status"></div>
       </div>
     </div>
 
     <!-- Active Week Picks Card -->
     <div class="card">
       <div class="table-header-action">
-        <h2>3. Manage & Grade Active Week Picks</h2>
+        <h2><span class="step">3</span> Grade active picks</h2>
         <div class="btn-row">
-          <button class="btn-autograde" onclick="autoGradePicks('active')">⚡ Auto-Grade</button>
-          <button class="btn-batch" onclick="saveAllPicks('active')">💾 Save Active</button>
+          <button type="button" class="btn-secondary" onclick="autoGradePicks('active')">Auto-grade</button>
+          <button type="button" onclick="saveAllPicks('active')">Save Active</button>
         </div>
-        <button type="button" id="set-parlay-btn" class="btn-gold" onclick="setParlayPickersFromPreviousWeek()">🎯 Set Parlay Pickers from Previous Week</button>
+        <div id="active-msg" class="msg" role="status"></div>
       </div>
-      <p style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-muted); margin-bottom: 1.1rem; text-align: center;">
-        Ranks the week selected above (Week N) using Week N-1's graded picks: wins first, then draws, then losses — each ranked by margin of cover — down to 5 players.
-      </p>
-      <input type="text" class="filter-input" placeholder="🔍 Filter active picks by player or team..." oninput="filterPicksTable('active', this.value)">
+      <div class="parlay-block">
+        <button type="button" id="set-parlay-btn" class="btn-secondary" onclick="setParlayPickersFromPreviousWeek()">Set parlay pickers</button>
+        <p class="card-note">
+          Takes the previous week's graded picks: parlay wins and draws first, then everyone else by result and margin of cover. The top 5 make the parlay.
+        </p>
+      </div>
+      <input type="text" class="filter-input" placeholder="Filter by player or team" aria-label="Filter active picks by player or team" oninput="filterPicksTable('active', this.value)">
       <div id="active-container">
-        <div style="color: var(--text-muted); text-align: center; padding: 1rem;">Loading active picks...</div>
+        <div class="empty-note">Loading active picks...</div>
       </div>
-      <div id="active-msg" class="msg"></div>
     </div>
 
     <!-- Finalized / Closed Weeks Card -->
     <div class="card">
       <div class="table-header-action">
-        <h2>4. Finalized & Closed Week Picks</h2>
+        <h2><span class="step">4</span> Finalized picks</h2>
         <div class="btn-row">
-          <button class="btn-autograde" onclick="autoGradePicks('finalized')">⚡ Auto-Grade</button>
-          <button class="btn-batch" onclick="saveAllPicks('finalized')">💾 Save Finalized</button>
+          <button type="button" class="btn-secondary" onclick="autoGradePicks('finalized')">Re-grade</button>
+          <button type="button" onclick="saveAllPicks('finalized')">Save Finalized</button>
         </div>
+        <div id="finalized-msg" class="msg" role="status"></div>
       </div>
-      <input type="text" class="filter-input" placeholder="🔍 Filter closed picks by player or team..." oninput="filterPicksTable('finalized', this.value)">
+      <input type="text" class="filter-input" placeholder="Filter by player or team" aria-label="Filter finalized picks by player or team" oninput="filterPicksTable('finalized', this.value)">
       <div id="finalized-container">
-        <div style="text-align: center; color: var(--text-muted); padding: 1rem;">No finalized picks found.</div>
+        <div class="empty-note">Loading finalized picks...</div>
       </div>
-      <div id="finalized-msg" class="msg"></div>
     </div>
   </div>
 
   <!-- Sticky Mobile Quick-Save Bar -->
   <div id="sticky-save-bar" class="sticky-action-bar">
-    <button class="btn-batch" onclick="saveAllCurrentModifiedPicks()">💾 Save Unsaved Changes</button>
+    <div id="sticky-save-note" class="sticky-note" role="status"></div>
+    <button type="button" id="sticky-save-btn" onclick="saveAllCurrentModifiedPicks()">Save changes</button>
   </div>
 
   <script>
@@ -573,6 +673,59 @@
     function esc(v) {
       return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
+
+    // College football seasons run August to January, so January games
+    // belong to the season that started the year before.
+    function seasonForDate(d) { return d.getMonth() >= 6 ? d.getFullYear() : d.getFullYear() - 1; }
+    const SEASON = seasonForDate(new Date());
+    const MAX_WEEK = 20;
+    const AUTO_ADVANCE_LAST_WEEK = 12;
+
+    // Shows a result under an action. items become a list under the text.
+    function setMsg(el, kind, text, items) {
+      if (!el) return;
+      el.removeAttribute('style');
+      el.className = `msg msg-${kind}`;
+      el.textContent = text;
+      if (items && items.length) {
+        const ul = document.createElement('ul');
+        items.forEach(t => { const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });
+        el.appendChild(ul);
+      }
+    }
+
+    // Why a write didn't happen, in words, or null if it did. Pass the rows
+    // from .select('id'): the database's access rules skip a change they
+    // don't allow without raising an error, so 0 rows back means "refused".
+    function writeProblem(error, rows) {
+      if (error) {
+        if (error.code === 'PGRST301' || error.code === 'PGRST303' || /jwt|expired/i.test(error.message || '')) {
+          return 'your sign-in has expired. Sign out and sign back in';
+        }
+        if (error.code === '42501') return 'the database refused it. This account isn\'t on the admin list';
+        return error.message || 'unknown error';
+      }
+      if (Array.isArray(rows) && rows.length === 0) {
+        return 'the database refused it. This account may not be on the admin list, or the pick was already deleted';
+      }
+      return null;
+    }
+
+    function describeRow(row) {
+      const weekObj = allWeeksCache.find(w => String(w.id) === row.dataset.weekId);
+      const initials = row.querySelector('td strong')?.textContent || '??';
+      const selection = row.querySelector('.row-selection')?.value || '';
+      return `${weekObj ? `Week ${weekObj.week_number}` : 'Unknown week'} · ${initials} · ${selection}`;
+    }
+
+    function markRowDirty(row) {
+      row.classList.add('is-dirty');
+      updateStickyBarVisibility();
+    }
+
+    window.addEventListener('beforeunload', (e) => {
+      if (hasAnyUnsavedChanges()) { e.preventDefault(); e.returnValue = ''; }
+    });
 
     // ---- Sign-in ----
     // The database only accepts changes from a signed-in admin (see
@@ -617,8 +770,6 @@
     let allWeeksCache = [];
     let allPlayersCache = [];
 
-    let activeDirty = false;
-    let finalizedDirty = false;
     let hasInitializedWeekSelect = false;
 
     const weekSelect = document.getElementById('week-number-select');
@@ -635,20 +786,34 @@
       await maybeAutoAdvanceWeek();
     }
 
+    // Unsaved = any pick row still marked as changed, so the count can't drift.
     function hasAnyUnsavedChanges() {
-      return activeDirty || finalizedDirty;
+      return !!document.querySelector('tr[data-pick-id].is-dirty');
     }
 
-    function markSectionDirty(sectionType, isDirty) {
-      if (sectionType === 'active') activeDirty = isDirty;
-      else finalizedDirty = isDirty;
+    function markSectionDirty() {
       updateStickyBarVisibility();
     }
 
     function updateStickyBarVisibility() {
       const bar = document.getElementById('sticky-save-bar');
-      if (hasAnyUnsavedChanges()) bar.classList.add('visible');
-      else bar.classList.remove('visible');
+      const n = document.querySelectorAll('tr[data-pick-id].is-dirty').length;
+      bar.classList.toggle('visible', n > 0);
+      if (n > 0) document.getElementById('sticky-save-btn').textContent = `Save ${n} change${n === 1 ? '' : 's'}`;
+      else document.getElementById('sticky-save-note').textContent = '';
+    }
+
+    // Steps 2 and 3 act on the week picked in step 1; say which on the buttons.
+    function updateWeekEcho(weekNum) {
+      const known = !Number.isNaN(weekNum);
+      document.querySelectorAll('.selected-week').forEach(el => { el.textContent = known ? `Week ${weekNum}` : '–'; });
+      const addBtn = document.getElementById('bulk-add-btn');
+      if (!addBtn.disabled) addBtn.textContent = known ? `Add picks to Week ${weekNum}` : 'Add picks';
+      const parlayBtn = document.getElementById('set-parlay-btn');
+      parlayBtn.disabled = !(weekNum > 0);
+      parlayBtn.textContent = weekNum > 0
+        ? `Set Week ${weekNum} parlay pickers from Week ${weekNum - 1}`
+        : 'Week 0 has no previous week';
     }
 
     function confirmDiscardIfDirty(message) {
@@ -663,13 +828,13 @@
         .order('week_number', { ascending: false });
 
       if (weeksError) console.error('Failed to load weeks:', weeksError);
-      allWeeksCache = weeks || [];
+      allWeeksCache = (weeks || []).filter(w => w.season == null || w.season === SEASON);
 
       if (!hasInitializedWeekSelect) {
         hasInitializedWeekSelect = true;
-        if (weeks && weeks.length > 0 && weekSelect) {
-          const openWeek = weeks.find(w => w.status === 'open');
-          weekSelect.value = openWeek ? openWeek.week_number : weeks[0].week_number;
+        if (allWeeksCache.length > 0 && weekSelect) {
+          const openWeek = allWeeksCache.find(w => w.status === 'open');
+          weekSelect.value = openWeek ? openWeek.week_number : allWeeksCache[0].week_number;
         }
       }
       if (weekSelect) loadWeekDetails(parseInt(weekSelect.value, 10));
@@ -684,8 +849,7 @@
     }
 
     async function loadWeekDetails(weekNum) {
-      const bulkWeekLabel = document.getElementById('bulk-week-label');
-      if (bulkWeekLabel) bulkWeekLabel.textContent = Number.isNaN(weekNum) ? '–' : weekNum;
+      updateWeekEcho(weekNum);
 
       const found = allWeeksCache.find(w => w.week_number === weekNum);
       if (found) {
@@ -710,32 +874,29 @@
     async function clearWeekLink(linkType) {
       const weekNum = parseInt(weekSelect.value, 10);
       const fieldToClear = linkType === 'slip' ? 'slip_link' : 'gambly_link';
+      const linkName = linkType === 'slip' ? 'Courtside slip' : 'Gambly';
+      const input = linkType === 'slip' ? slipLinkInput : gamblyLinkInput;
       const msg = document.getElementById('week-msg');
 
-      if (!confirm(`Are you sure you want to clear the ${linkType === 'slip' ? 'Courtside Slip' : 'Gambly'} link for Week ${weekNum}?`)) return;
+      // Nothing saved for this week yet: just empty the box.
+      if (!allWeeksCache.find(w => w.week_number === weekNum)) { input.value = ''; return; }
+      if (!confirm(`Clear the ${linkName} link for Week ${weekNum}?`)) return;
 
-      const updatePayload = {};
-      updatePayload[fieldToClear] = null;
-
-      const { error } = await _supabase
+      const { data, error } = await _supabase
         .from('weeks')
-        .update(updatePayload)
-        .eq('season', 2026)
-        .eq('week_number', weekNum);
+        .update({ [fieldToClear]: null })
+        .eq('season', SEASON)
+        .eq('week_number', weekNum)
+        .select('id');
 
-      if (error) {
-        msg.style.background = 'rgba(255, 77, 77, 0.15)';
-        msg.style.color = 'var(--danger)';
-        msg.innerText = `Error clearing link: ${error.message}`;
-      } else {
-        if (linkType === 'slip') slipLinkInput.value = '';
-        else gamblyLinkInput.value = '';
-
-        msg.style.background = 'rgba(52, 214, 122, 0.15)';
-        msg.style.color = 'var(--success)';
-        msg.innerText = `Successfully cleared link for Week ${weekNum}!`;
-        loadDropdowns();
+      const problem = writeProblem(error, data);
+      if (problem) {
+        setMsg(msg, 'err', `The ${linkName} link wasn't cleared: ${problem}.`);
+        return;
       }
+      input.value = '';
+      setMsg(msg, 'ok', `Cleared the ${linkName} link for Week ${weekNum}.`);
+      loadDropdowns();
     }
 
     document.getElementById('week-form').addEventListener('submit', async (e) => {
@@ -747,32 +908,30 @@
       const gamblyLink = gamblyLinkInput.value.trim();
       const msg = document.getElementById('week-msg');
 
-      const { error } = await _supabase
+      const { data: savedWeek, error } = await _supabase
         .from('weeks')
         .upsert([{
-          season: 2026,
+          season: SEASON,
           week_number: weekNum,
           status: status || 'scheduled',
           start_date: startDate,
           slip_link: slipLink || null,
           gambly_link: gamblyLink || null
-        }], { onConflict: 'season,week_number' });
+        }], { onConflict: 'season,week_number' })
+        .select('id');
 
-      if (error) {
-        msg.style.background = 'rgba(255, 77, 77, 0.15)';
-        msg.style.color = 'var(--danger)';
-        msg.innerText = `Error: ${error.message}`;
+      const problem = writeProblem(error, savedWeek);
+      if (problem) {
+        setMsg(msg, 'err', `Week ${weekNum} wasn't saved: ${problem}.`);
       } else {
-        let successText = `Week ${weekNum} updated successfully!`;
+        let successText = `Week ${weekNum} saved.`;
 
         if (status === 'closed') {
           const nextWeekResult = await ensureNextWeekExists(weekNum);
           if (nextWeekResult) successText += ` ${nextWeekResult}`;
         }
 
-        msg.style.background = 'rgba(52, 214, 122, 0.15)';
-        msg.style.color = 'var(--success)';
-        msg.innerText = successText;
+        setMsg(msg, 'ok', successText);
         loadDropdowns();
       }
     });
@@ -885,7 +1044,7 @@
 
     async function ensureNextWeekExists(closedWeekNum) {
       const nextWeekNum = closedWeekNum + 1;
-      if (nextWeekNum > 12) return '';
+      if (nextWeekNum > MAX_WEEK) return '';
 
       const existing = allWeeksCache.find(w => w.week_number === nextWeekNum);
 
@@ -897,7 +1056,7 @@
         const { error } = await _supabase
           .from('weeks')
           .insert([{
-            season: 2026,
+            season: SEASON,
             week_number: nextWeekNum,
             status: 'scheduled',
             start_date: nextStartDate,
@@ -943,8 +1102,11 @@
       const currentWeekObj = getCurrentWeekFromCache();
       if (!currentWeekObj) return;
 
+      // Only through the regular season. Later weeks (title games, bowls)
+      // are set up by closing a week in step 1, so a week isn't created
+      // with a start date that has already passed.
       const nextWeekNum = currentWeekObj.week_number + 1;
-      if (nextWeekNum > 12) return;
+      if (nextWeekNum > AUTO_ADVANCE_LAST_WEEK) return;
       if (allWeeksCache.find(w => w.week_number === nextWeekNum)) return;
 
       const { data: picks, error } = await _supabase
@@ -960,11 +1122,7 @@
       if (resultText) {
         const isError = resultText.startsWith('(Could not');
         const msg = document.getElementById('week-msg');
-        if (msg) {
-          msg.style.background = isError ? 'rgba(255, 77, 77, 0.15)' : 'rgba(52, 214, 122, 0.15)';
-          msg.style.color = isError ? 'var(--danger)' : 'var(--success)';
-          msg.innerText = `Week ${currentWeekObj.week_number} fully graded — ${resultText}`;
-        }
+        setMsg(msg, isError ? 'err' : 'ok', `Week ${currentWeekObj.week_number} is fully graded. ${resultText}`);
         if (!isError) await loadDropdowns();
       }
     }
@@ -973,45 +1131,43 @@
       const msg = document.getElementById('active-msg');
       const currentWeekNum = parseInt(weekSelect.value, 10);
       const prevWeekNum = currentWeekNum - 1;
-
-      const { playerIds: top5PlayerIds, initials: top5Initials, error: computeError } = await computeParlayPickersFromWeek(prevWeekNum);
-
-      if (computeError) {
-        msg.style.background = 'rgba(255, 77, 77, 0.15)';
-        msg.style.color = 'var(--danger)';
-        msg.innerText = computeError;
-        return;
-      }
-
-      const { error: weekUpdateError } = await _supabase
-        .from('weeks')
-        .update({ parlay_pickers: top5PlayerIds })
-        .eq('season', 2026)
-        .eq('week_number', currentWeekNum);
-
-      if (weekUpdateError) {
-        msg.style.background = 'rgba(255, 77, 77, 0.15)';
-        msg.style.color = 'var(--danger)';
-        msg.innerText = `Error saving parlay pickers: ${weekUpdateError.message}`;
-        return;
-      }
-
       const currentWeekObj = allWeeksCache.find(w => w.week_number === currentWeekNum);
-      if (currentWeekObj) {
-        await _supabase.from('picks').update({ is_parlay: false }).eq('week_id', currentWeekObj.id);
-        if (top5PlayerIds.length > 0) {
-          await _supabase.from('picks').update({ is_parlay: true }).eq('week_id', currentWeekObj.id).in('player_id', top5PlayerIds);
-        }
+
+      if (!currentWeekObj) {
+        setMsg(msg, 'err', `Week ${currentWeekNum} hasn't been saved yet. Save it in step 1 first.`);
+        return;
+      }
+      if (!confirmDiscardIfDirty('Setting parlay pickers reloads the picks. You have unsaved edits. Continue and lose them?')) return;
+
+      const { playerIds, initials, error: computeError } = await computeParlayPickersFromWeek(prevWeekNum);
+      if (computeError) {
+        setMsg(msg, 'err', computeError);
+        return;
       }
 
-      msg.style.background = 'rgba(52, 214, 122, 0.15)';
-      msg.style.color = 'var(--success)';
-      msg.innerText = `Parlay pickers for Week ${currentWeekNum} set from Week ${prevWeekNum}: ${top5Initials.join(', ')} (${top5PlayerIds.length}/5 found).`;
+      const { data: weekRows, error: weekError } = await _supabase
+        .from('weeks')
+        .update({ parlay_pickers: playerIds })
+        .eq('id', currentWeekObj.id)
+        .select('id');
+      let problem = writeProblem(weekError, weekRows);
 
+      if (!problem) {
+        const { error } = await _supabase.from('picks').update({ is_parlay: false }).eq('week_id', currentWeekObj.id);
+        problem = writeProblem(error);
+      }
+      if (!problem && playerIds.length > 0) {
+        const { error } = await _supabase.from('picks').update({ is_parlay: true }).eq('week_id', currentWeekObj.id).in('player_id', playerIds);
+        problem = writeProblem(error);
+      }
+      if (problem) {
+        setMsg(msg, 'err', `Week ${currentWeekNum} parlay pickers weren't saved: ${problem}.`);
+        return;
+      }
+
+      setMsg(msg, 'ok', `Week ${currentWeekNum} parlay pickers set from Week ${prevWeekNum}: ${initials.join(', ')} (${playerIds.length} of 5).`);
       await loadDropdowns();
-      if (confirmDiscardIfDirty('Setting parlay pickers will refresh the picks tables. You have unsaved edits there — continue and lose them?')) {
-        await loadAdminPicks();
-      }
+      await loadAdminPicks();
     }
 
     async function bulkAddPicks() {
@@ -1019,169 +1175,173 @@
       const currentWeekObj = allWeeksCache.find(w => w.week_number === weekNum);
       const textarea = document.getElementById('bulk-picks-input');
       const resultDiv = document.getElementById('bulk-picks-result');
-      const raw = textarea.value;
+      const btn = document.getElementById('bulk-add-btn');
 
       if (!currentWeekObj) {
-        resultDiv.style.background = 'rgba(255, 77, 77, 0.15)';
-        resultDiv.style.color = 'var(--danger)';
-        resultDiv.innerText = `Week ${weekNum} hasn't been saved yet — click "Save Week Details" in Step 1 first.`;
+        setMsg(resultDiv, 'err', `Week ${weekNum} hasn't been saved yet. Click "Save week details" in step 1 first.`);
         return;
       }
       const weekId = currentWeekObj.id;
 
-      const lines = raw.split('\n')
+      const lines = textarea.value.split('\n')
         .map(l => l.trim())
         .filter(l => l.length > 0)
         .filter(l => !/^week\s*\d+\s*[:.\-–]?\s*$/i.test(l));
       if (lines.length === 0) {
-        resultDiv.style.background = 'rgba(255, 77, 77, 0.15)';
-        resultDiv.style.color = 'var(--danger)';
-        resultDiv.innerText = 'Paste at least one pick line, e.g. "JD: Alabama -7.5"';
+        setMsg(resultDiv, 'err', 'Paste at least one pick line, e.g. "JD: Alabama -7.5".');
         return;
       }
 
-      const { data: existingPicks, error: fetchErr } = await _supabase
-        .from('picks')
-        .select('id, player_id, selection, is_parlay')
-        .eq('week_id', weekId);
-
-      if (fetchErr) {
-        resultDiv.style.background = 'rgba(255, 77, 77, 0.15)';
-        resultDiv.style.color = 'var(--danger)';
-        resultDiv.innerText = `Error checking existing picks: ${fetchErr.message}`;
-        return;
-      }
-
-      const existingByPlayer = {};
-      (existingPicks || []).forEach(p => { existingByPlayer[p.player_id] = p; });
-
-      const designatedPickers = currentWeekObj?.parlay_pickers || currentWeekObj?.pickers || [];
-
-      // Best-effort: flag picks that don't resolve to any ESPN matchup so a typo'd
-      // or unusual team name gets caught now instead of silently failing to
-      // auto-grade later. Never blocks the add itself if ESPN is unreachable.
-      let espnEvents = null;
-      try {
-        espnEvents = await fetchEspnEvents();
-      } catch (err) {
-        console.error('Bulk-add ESPN validation skipped:', err);
-      }
+      const btnLabel = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Adding picks...';
 
       let added = 0, updated = 0, skipped = 0;
       const problems = [];
       const warnings = [];
+      // Lines that didn't make it go back in the box so nothing is lost.
+      const keepLines = [];
 
-      for (const line of lines) {
-        const match = line.match(/^([A-Za-z]{1,6})\s*[:\-–]\s*(.+)$/);
-        if (!match) {
-          problems.push(`Could not parse: "${line}"`);
-          continue;
-        }
-        const initials = match[1].trim();
-        const selection = match[2].trim();
+      try {
+        const { data: existingPicks, error: fetchErr } = await _supabase
+          .from('picks')
+          .select('id, player_id, selection, is_parlay')
+          .eq('week_id', weekId);
 
-        const player = allPlayersCache.find(p => (p.initials || '').toLowerCase() === initials.toLowerCase());
-        if (!player) {
-          problems.push(`Unknown player initials "${initials}" in: "${line}"`);
-          continue;
+        if (fetchErr) {
+          setMsg(resultDiv, 'err', `Couldn't check Week ${weekNum}'s existing picks: ${fetchErr.message}`);
+          return;
         }
 
-        if (espnEvents && !findEspnEventForSearchTerms(getTeamSearchTerms(selection), espnEvents)) {
-          warnings.push(`No ESPN matchup found for "${selection}" (${initials}) — added anyway, but check spelling if it doesn't auto-grade.`);
+        const existingByPlayer = {};
+        (existingPicks || []).forEach(p => { existingByPlayer[p.player_id] = p; });
+
+        const designatedPickers = currentWeekObj?.parlay_pickers || currentWeekObj?.pickers || [];
+
+        // Best-effort: flag picks that don't resolve to any ESPN matchup so a typo'd
+        // or unusual team name gets caught now instead of silently failing to
+        // auto-grade later. Never blocks the add itself if ESPN is unreachable.
+        let espnEvents = null;
+        try {
+          espnEvents = await fetchEspnEvents();
+        } catch (err) {
+          console.error('Bulk-add ESPN validation skipped:', err);
         }
 
-        const isDesignated = designatedPickers.includes(player.id) || designatedPickers.includes(player.id.toString()) || designatedPickers.includes(player.initials);
-        const existing = existingByPlayer[player.id];
+        for (const line of lines) {
+          const match = line.match(/^([A-Za-z]{1,6})\s*[:\-–]\s*(.+)$/);
+          if (!match) {
+            problems.push(`Couldn't read "${line}". Write it as INITIALS: selection.`);
+            keepLines.push(line);
+            continue;
+          }
+          const initials = match[1].trim();
+          const selection = match[2].trim();
 
-        if (!existing) {
-          const { error } = await _supabase.from('picks').insert([{
-            week_id: weekId,
-            player_id: player.id,
-            selection: selection,
-            is_parlay: isDesignated
-          }]);
-          if (error) problems.push(`Failed to add ${initials}: ${error.message}`);
-          else added++;
-        } else {
-          const desiredIsParlay = isDesignated || existing.is_parlay;
-          const sameSelection = pickSelectionsAreEquivalent(existing.selection, selection);
-          const sameParlayFlag = existing.is_parlay === desiredIsParlay;
+          const player = allPlayersCache.find(p => (p.initials || '').toLowerCase() === initials.toLowerCase());
+          if (!player) {
+            problems.push(`No player has the initials "${initials}" (${line}).`);
+            keepLines.push(line);
+            continue;
+          }
 
-          if (sameSelection && sameParlayFlag) {
-            skipped++;
+          if (espnEvents && !findEspnEventForSearchTerms(getTeamSearchTerms(selection), espnEvents)) {
+            warnings.push(`${initials}: no ESPN game found for "${selection}". It was added, but check the spelling if it doesn't auto-grade.`);
+          }
+
+          const isDesignated = designatedPickers.includes(player.id) || designatedPickers.includes(player.id.toString()) || designatedPickers.includes(player.initials);
+          const existing = existingByPlayer[player.id];
+
+          if (!existing) {
+            const { data, error } = await _supabase.from('picks').insert([{
+              week_id: weekId,
+              player_id: player.id,
+              selection: selection,
+              is_parlay: isDesignated
+            }]).select('id');
+            const problem = writeProblem(error, data);
+            if (problem) { problems.push(`${initials} wasn't added: ${problem}.`); keepLines.push(line); }
+            else added++;
           } else {
-            const updatePayload = { is_parlay: desiredIsParlay };
-            if (!sameSelection) updatePayload.selection = selection;
+            const desiredIsParlay = isDesignated || existing.is_parlay;
+            const sameSelection = pickSelectionsAreEquivalent(existing.selection, selection);
+            const sameParlayFlag = existing.is_parlay === desiredIsParlay;
 
-            const { error } = await _supabase
-              .from('picks')
-              .update(updatePayload)
-              .eq('id', existing.id);
-            if (error) problems.push(`Failed to update ${initials}: ${error.message}`);
-            else updated++;
+            if (sameSelection && sameParlayFlag) {
+              skipped++;
+            } else {
+              const updatePayload = { is_parlay: desiredIsParlay };
+              if (!sameSelection) updatePayload.selection = selection;
+
+              const { data, error } = await _supabase
+                .from('picks')
+                .update(updatePayload)
+                .eq('id', existing.id)
+                .select('id');
+              const problem = writeProblem(error, data);
+              if (problem) { problems.push(`${initials} wasn't updated: ${problem}.`); keepLines.push(line); }
+              else updated++;
+            }
           }
         }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = btnLabel;
       }
 
-      const hasIssues = problems.length > 0 || warnings.length > 0;
-      resultDiv.style.background = hasIssues ? 'rgba(255, 176, 32, 0.12)' : 'rgba(52, 214, 122, 0.15)';
-      resultDiv.style.color = hasIssues ? 'var(--accent)' : 'var(--success)';
-      let summary = `Added ${added}, updated ${updated}, skipped ${skipped} (already up to date).`;
-      if (problems.length) summary += ` Issues: ${problems.join(' | ')}`;
-      if (warnings.length) summary += ` Warnings: ${warnings.join(' | ')}`;
-      resultDiv.innerText = summary;
+      textarea.value = keepLines.join('\n');
 
-      textarea.value = '';
+      let summary = `Week ${weekNum}: added ${added}, updated ${updated}, skipped ${skipped} already up to date.`;
+      if (keepLines.length) {
+        summary += ` ${keepLines.length} line${keepLines.length === 1 ? ' is' : 's are'} still in the box to fix.`;
+      }
+      const kind = problems.length ? (added + updated + skipped > 0 ? 'warn' : 'err') : (warnings.length ? 'warn' : 'ok');
+      setMsg(resultDiv, kind, summary, [...problems, ...warnings]);
 
-      if (confirmDiscardIfDirty('Bulk add will refresh the picks tables. You have unsaved edits there — continue and lose them?')) {
+      if ((added || updated) && confirmDiscardIfDirty('Adding picks reloads the picks below. You have unsaved edits there. Continue and lose them?')) {
         initAdmin();
       }
     }
 
     async function loadAdminPicks() {
-      const { data: picks, error } = await _supabase
-        .from('picks')
-        .select('*, weeks(week_number, status), players(id, initialss || id, initials)')
-        .order('created_at', { ascending: false });
-
-      let picksData = picks;
-      if (error) {
-        const fallback = await _supabase
-          .from('picks')
-          .select('*, weeks(week_number, status), players(id, initials)')
-          .order('created_at', { ascending: false });
-        picksData = fallback.data;
-      }
-
       const activeContainer = document.getElementById('active-container');
       const finalizedContainer = document.getElementById('finalized-container');
+
+      const { data: picksData, error } = await _supabase
+        .from('picks')
+        .select('*, weeks(week_number, status, season), players(id, initials)')
+        .order('created_at', { ascending: false });
 
       activeContainer.innerHTML = '';
       finalizedContainer.innerHTML = '';
 
-      if (!picksData || picksData.length === 0) {
-        activeContainer.innerHTML = '<div style="text-align: center; color: var(--text-muted); padding: 1rem;">No picks found.</div>';
-        finalizedContainer.innerHTML = '<div style="text-align: center; color: var(--text-muted); padding: 1rem;">No finalized picks found.</div>';
+      if (error) {
+        const note = `<div class="empty-note">Couldn't load picks: ${esc(error.message)}. Refresh to try again.</div>`;
+        activeContainer.innerHTML = note;
+        finalizedContainer.innerHTML = note;
+        updateStickyBarVisibility();
         return;
       }
 
+      const seasonPicks = (picksData || []).filter(p => p.weeks?.season == null || p.weeks.season === SEASON);
       const activePicks = [];
       const finalizedPicks = [];
 
-      picksData.forEach(p => {
+      seasonPicks.forEach(p => {
         const isClosed = p.weeks?.status === 'closed' || p.is_finalized === true || (p.result && p.result !== '');
         if (isClosed) finalizedPicks.push(p);
         else activePicks.push(p);
       });
 
       renderPicksByWeek(activePicks, activeContainer, 'No active picks for open weeks.', true);
-      renderPicksByWeek(finalizedPicks, finalizedContainer, 'No finalized picks found.', false);
+      renderPicksByWeek(finalizedPicks, finalizedContainer, 'No finalized picks yet.', false);
       attachRowChangeListeners();
+      updateStickyBarVisibility();
     }
 
     function renderPicksByWeek(picksArray, containerElement, emptyMessage, defaultOpen = true) {
       if (picksArray.length === 0) {
-        containerElement.innerHTML = `<div style="text-align: center; color: var(--text-muted); padding: 1rem;">${emptyMessage}</div>`;
+        containerElement.innerHTML = `<div class="empty-note">${emptyMessage}</div>`;
         return;
       }
 
@@ -1213,14 +1373,15 @@
         tableWrapper.style.overflowX = 'auto';
 
         const table = document.createElement('table');
+        table.className = 'picks-table';
         table.innerHTML = `
           <thead>
             <tr>
-              <th style="width: 15%;">Player</th>
-              <th style="width: 45%;">Selection</th>
-              <th style="width: 15%; text-align: center;">Parlay</th>
-              <th style="width: 15%;">Result</th>
-              <th style="width: 10%;"></th>
+              <th class="c-who">Player</th>
+              <th class="c-sel">Selection</th>
+              <th class="c-parlay">Parlay</th>
+              <th class="c-res">Result</th>
+              <th class="c-del"><span class="visually-hidden">Delete</span></th>
             </tr>
           </thead>
           <tbody></tbody>
@@ -1236,28 +1397,23 @@
           tr.dataset.searchKey = `${p.players?.initials || ''} ${p.selection || ''}`.toLowerCase();
           if (p.margin !== null && p.margin !== undefined) tr.dataset.margin = p.margin;
           const resultClass = p.result ? `res-select-${p.result}` : '';
+          const who = esc(p.players?.initials || '??');
           tr.innerHTML = `
-            <td><strong>${esc(p.players?.initials || '??')}</strong></td>
-            <td>
-              <input type="text" class="row-selection" value="${esc(p.selection || '')}">
+            <td class="c-who"><strong>${who}</strong></td>
+            <td class="c-sel">
+              <input type="text" class="row-selection" value="${esc(p.selection || '')}" aria-label="${who} selection">
+              <div class="live-score-tag" style="display:none;"></div>
             </td>
-            <td style="text-align: center;"><input type="checkbox" class="row-parlay" ${p.is_parlay ? 'checked' : ''}></td>
-            <td>
-              <div style="display: flex; flex-direction: column; gap: 2px;">
-                <div class="live-score-tag" style="display:none;"></div>
-                <div style="display: flex; gap: 4px; align-items: center;">
-                  <select class="row-result ${resultClass}" onchange="handleResultChange('${p.id}', this)">
-                    <option value="" ${!p.result ? 'selected' : ''}>--</option>
-                    <option value="W" ${p.result === 'W' ? 'selected' : ''}>W</option>
-                    <option value="L" ${p.result === 'L' ? 'selected' : ''}>L</option>
-                    <option value="D" ${p.result === 'D' ? 'selected' : ''}>D</option>
-                  </select>
-                </div>
-              </div>
+            <td class="c-parlay"><label class="parlay-toggle"><input type="checkbox" class="row-parlay" ${p.is_parlay ? 'checked' : ''}><span>Parlay</span></label></td>
+            <td class="c-res">
+              <select class="row-result ${resultClass}" aria-label="${who} result" onchange="updateResultSelectColor(this)">
+                <option value="" ${!p.result ? 'selected' : ''}>--</option>
+                <option value="W" ${p.result === 'W' ? 'selected' : ''}>W</option>
+                <option value="L" ${p.result === 'L' ? 'selected' : ''}>L</option>
+                <option value="D" ${p.result === 'D' ? 'selected' : ''}>D</option>
+              </select>
             </td>
-            <td>
-              <button class="delete-btn" onclick="deletePick('${p.id}')" title="Delete">✕</button>
-            </td>
+            <td class="c-del"><button type="button" class="row-delete" onclick="deletePick('${p.id}')">Delete</button></td>
           `;
           tbody.appendChild(tr);
         });
@@ -1274,38 +1430,14 @@
       if (select.value) select.classList.add(`res-select-${select.value}`);
     }
 
-    async function handleResultChange(pickId, selectElem) {
-      updateResultSelectColor(selectElem);
-      const isGraded = selectElem.value !== '';
 
-      // Carry along any margin auto-grade worked out for this row — this
-      // save reloads the table, which would otherwise throw it away.
-      const updatePayload = { result: selectElem.value || null, is_finalized: isGraded };
-      const row = selectElem.closest('tr');
-      if (row?.dataset.margin !== undefined) updatePayload.margin = parseFloat(row.dataset.margin);
-
-      const { error } = await _supabase
-        .from('picks')
-        .update(updatePayload)
-        .eq('id', pickId);
-
-      if (!error) {
-        await loadAdminPicks();
-      } else {
-        console.error('Error updating pick result:', error.message);
-      }
-    }
 
     function attachRowChangeListeners() {
       const allRows = document.querySelectorAll('tr[data-pick-id]');
       allRows.forEach(row => {
-        const sectionType = row.closest('#active-container') ? 'active' : 'finalized';
         const inputs = row.querySelectorAll('input, select');
         inputs.forEach(input => {
-          const markDirty = () => {
-            row.style.background = 'rgba(255, 176, 32, 0.06)';
-            markSectionDirty(sectionType, true);
-          };
+          const markDirty = () => markRowDirty(row);
           input.addEventListener('input', markDirty);
           input.addEventListener('change', markDirty);
           if (input.tagName === 'INPUT' && input.classList.contains('row-selection')) {
@@ -1577,9 +1709,7 @@
       const rows = [...document.querySelectorAll('#finalized-container tr[data-pick-id]')];
       if (rows.length === 0) return;
 
-      msgDiv.style.background = 'rgba(124, 138, 144, 0.1)';
-      msgDiv.style.color = 'var(--text-muted)';
-      msgDiv.innerText = 'Fetching final scores from ESPN to re-grade finalized picks...';
+      setMsg(msgDiv, 'info', 'Fetching final scores from ESPN to re-grade finalized picks...');
 
       const rowsByWeek = {};
       rows.forEach(row => {
@@ -1635,7 +1765,7 @@
             resultSelect.value = newResult;
             updateResultSelectColor(resultSelect);
             row.dataset.margin = marginValue.toString();
-            row.style.background = 'rgba(255, 176, 32, 0.06)';
+            markRowDirty(row);
             changed++;
           }
         }
@@ -1644,11 +1774,9 @@
       if (changed > 0) markSectionDirty('finalized', true);
       if (problems.length) console.warn('Finalized re-grade problems:\n' + problems.join('\n'));
 
-      msgDiv.style.background = problems.length ? 'rgba(255, 176, 32, 0.12)' : 'rgba(52, 214, 122, 0.15)';
-      msgDiv.style.color = problems.length ? 'var(--text)' : 'var(--success)';
-      msgDiv.innerText = `Re-graded ${checked} finalized pick${checked === 1 ? '' : 's'}; ` +
-        (changed ? `${changed} changed — review the highlighted rows and click Save Finalized.` : 'all already match the final scores.') +
-        (problems.length ? `\n${problems.length} couldn't be graded:\n` + problems.join('\n') : '');
+      setMsg(msgDiv, problems.length ? 'warn' : 'ok', `Re-graded ${checked} finalized pick${checked === 1 ? '' : 's'}. ` +
+        (changed ? `${changed} changed. Check the highlighted picks, then click Save Finalized.` : 'All of them already match the final scores.') +
+        (problems.length ? ` ${problems.length} couldn't be graded:` : ''), problems);
     }
 
     async function backfillMissingMargins(silent) {
@@ -1658,9 +1786,7 @@
 
       if (rows.length === 0) {
         if (!silent) {
-          msgDiv.style.background = 'rgba(52, 214, 122, 0.15)';
-          msgDiv.style.color = 'var(--success)';
-          msgDiv.innerText = 'All graded picks already have a margin.';
+          setMsg(msgDiv, 'ok', 'All graded picks already have a margin.');
         }
         return;
       }
@@ -1719,7 +1845,7 @@
             problems.push(`${describe(row)}: save failed (${error.message})`);
           } else if (!updatedRows || updatedRows.length === 0) {
             blockedCount++;
-            problems.push(`${describe(row)}: Supabase blocked the save (0 rows changed)`);
+            problems.push(`${describe(row)}: the database refused the save`);
           } else {
             row.dataset.margin = marginValue.toString();
             filled++;
@@ -1732,16 +1858,13 @@
       // Blocked saves mean a database permission problem, not a data one, so
       // say so even during the silent page-load run.
       if (!silent || blockedCount > 0) {
-        msgDiv.style.background = problems.length ? 'rgba(255, 176, 32, 0.12)' : 'rgba(52, 214, 122, 0.15)';
-        msgDiv.style.color = problems.length ? 'var(--text)' : 'var(--success)';
-        msgDiv.innerText = `Saved margins for ${filled} graded pick${filled === 1 ? '' : 's'}.` +
-          (blockedCount ? `\n${blockedCount} save${blockedCount === 1 ? ' was' : 's were'} blocked by Supabase — ` +
-            `a row-level security policy on the picks table isn't allowing updates to graded picks.` : '') +
-          (problems.length ? `\n${problems.length} couldn't be filled:\n` + problems.join('\n') : '');
+        setMsg(msgDiv, blockedCount ? 'err' : (problems.length ? 'warn' : 'ok'), `Saved margins for ${filled} graded pick${filled === 1 ? '' : 's'}.` +
+          (blockedCount ? ` The database refused ${blockedCount} save${blockedCount === 1 ? '' : 's'}. This account may not be on the admin list.` : '') +
+          (problems.length ? ` ${problems.length} couldn't be filled:` : ''), problems);
       }
     }
 
-    const ESPN_SEASON_START_CUTOFF = new Date('2026-09-01T00:00:00Z');
+    const ESPN_SEASON_START_CUTOFF = new Date(Date.UTC(SEASON, 8, 1));
 
     // Team-matching is done in two passes rather than one hardcoded list of
     // "known ambiguous pairs." Any short team name can be a substring of a
@@ -1877,9 +2000,7 @@
       if (rows.length === 0) return;
 
       if (!silent) {
-        msgDiv.style.background = 'rgba(124, 138, 144, 0.1)';
-        msgDiv.style.color = 'var(--text-muted)';
-        msgDiv.innerText = 'Fetching live scores from ESPN to auto-grade...';
+        setMsg(msgDiv, 'info', 'Fetching live scores from ESPN to auto-grade...');
       }
 
       try {
@@ -1887,9 +2008,7 @@
 
         if (!events) {
           if (!silent) {
-            msgDiv.style.background = 'rgba(255, 77, 77, 0.15)';
-            msgDiv.style.color = 'var(--danger)';
-            msgDiv.innerText = 'Could not retrieve live games from ESPN.';
+            setMsg(msgDiv, 'err', 'Could not retrieve live games from ESPN.');
           }
           return;
         }
@@ -1922,23 +2041,19 @@
             row.dataset.margin = marginValue.toString();
             gradedCount++;
             updateResultSelectColor(resultSelect);
-            row.style.background = 'rgba(255, 176, 32, 0.06)';
+            markRowDirty(row);
           }
         }
 
         if (!silent) {
-          msgDiv.style.background = 'rgba(52, 214, 122, 0.15)';
-          msgDiv.style.color = 'var(--success)';
-          msgDiv.innerText = `Auto-graded ${gradedCount} final games successfully! Review and save.`;
+          setMsg(msgDiv, 'ok', gradedCount ? `Graded ${gradedCount} finished game${gradedCount === 1 ? '' : 's'}. Check the highlighted picks, then click Save Active.` : 'No picked games have finished yet.');
         }
         if (gradedCount > 0) markSectionDirty(sectionType, true);
 
       } catch (err) {
         console.error('Auto-grade error:', err);
         if (!silent) {
-          msgDiv.style.background = 'rgba(255, 77, 77, 0.15)';
-          msgDiv.style.color = 'var(--danger)';
-          msgDiv.innerText = 'Error connecting to ESPN score feed.';
+          setMsg(msgDiv, 'err', 'Error connecting to ESPN score feed.');
         }
       }
     }
@@ -1955,66 +2070,88 @@
       await persistRows(allRows, ['active', 'finalized']);
     }
 
+    // Saves only the picks that changed. A pick that fails stays highlighted
+    // and unsaved, with the reason listed, so it can be saved again.
     async function persistRows(rows, sectionsToClear) {
-      if (!rows || rows.length === 0) return;
+      const note = document.getElementById('sticky-save-note');
+      note.textContent = '';
+      const dirtyRows = [...(rows || [])].filter(r => r.classList.contains('is-dirty'));
 
-      let hasError = false;
+      if (dirtyRows.length === 0) {
+        sectionsToClear.forEach(s => setMsg(document.getElementById(`${s}-msg`), 'info', 'Nothing to save. No picks have changed.'));
+        return;
+      }
 
-      for (const row of rows) {
-        const pickId = row.dataset.pickId;
-        if (!pickId) continue;
+      const failures = { active: [], finalized: [] };
+      const saved = { active: 0, finalized: 0 };
 
-        const selection = row.querySelector('.row-selection').value;
-        const isParlay = row.querySelector('.row-parlay').checked;
+      for (const row of dirtyRows) {
+        const section = row.closest('#active-container') ? 'active' : 'finalized';
         const result = row.querySelector('.row-result').value;
-        const isFinalized = result !== '';
-
         const updatePayload = {
-          selection: selection,
-          is_parlay: isParlay,
+          selection: row.querySelector('.row-selection').value,
+          is_parlay: row.querySelector('.row-parlay').checked,
           result: result || null,
-          is_finalized: isFinalized
+          is_finalized: result !== ''
         };
         if (row.dataset.margin !== undefined) {
           updatePayload.margin = parseFloat(row.dataset.margin);
         }
 
-        const { error } = await _supabase
+        const { data, error } = await _supabase
           .from('picks')
           .update(updatePayload)
-          .eq('id', pickId);
+          .eq('id', row.dataset.pickId)
+          .select('id');
 
-        if (error) {
-          hasError = true;
-          console.error(`Error updating pick ${pickId}:`, error.message);
+        const problem = writeProblem(error, data);
+        if (problem) {
+          row.classList.add('is-failed');
+          failures[section].push({ label: describeRow(row), problem });
         } else {
-          row.style.background = '';
+          row.classList.remove('is-dirty', 'is-failed');
+          saved[section]++;
         }
       }
 
-      if (hasError) {
-        alert('Some picks failed to save. Check console for details.');
+      const failedCount = failures.active.length + failures.finalized.length;
+      ['active', 'finalized'].forEach(s => {
+        const msg = document.getElementById(`${s}-msg`);
+        const f = failures[s];
+        if (f.length) {
+          // One shared reason (e.g. sign-in expired) is said once, not per pick.
+          const shared = f.every(x => x.problem === f[0].problem) ? f[0].problem : null;
+          setMsg(msg, 'err', `${f.length} pick${f.length === 1 ? '' : 's'} didn't save` +
+            (saved[s] ? ` (${saved[s]} did)` : '') + (shared ? `: ${shared}.` : '.') +
+            ' They stay highlighted so you can save again.',
+            f.map(x => shared ? x.label : `${x.label}: ${x.problem}.`));
+        } else if (saved[s]) {
+          setMsg(msg, 'ok', `Saved ${saved[s]} pick${saved[s] === 1 ? '' : 's'}.`);
+        }
+      });
+      updateStickyBarVisibility();
+
+      if (failedCount) {
+        note.textContent = `${failedCount} change${failedCount === 1 ? '' : 's'} didn't save. See the red picks.`;
         return;
       }
-
-      sectionsToClear.forEach(s => markSectionDirty(s, false));
-
-      if (!hasAnyUnsavedChanges()) {
-        await initAdmin();
-      }
+      if (!hasAnyUnsavedChanges()) await initAdmin();
     }
 
     async function deletePick(pickId) {
-      if (!confirm('Are you sure you want to delete this pick?')) return;
-      if (!confirmDiscardIfDirty('Deleting this pick will refresh the picks tables. You have unsaved edits elsewhere — continue and lose them?')) return;
+      const row = document.querySelector(`tr[data-pick-id="${pickId}"]`);
+      const label = row ? describeRow(row) : 'this pick';
+      if (!confirm(`Delete this pick? This can't be undone.\n\n${label}`)) return;
+      if (!confirmDiscardIfDirty('Deleting reloads the picks. You have unsaved edits. Continue and lose them?')) return;
 
-      const { error } = await _supabase.from('picks').delete().eq('id', pickId);
-
-      if (error) {
-        alert(`Error deleting pick: ${error.message}`);
-      } else {
-        initAdmin();
+      const { data, error } = await _supabase.from('picks').delete().eq('id', pickId).select('id');
+      const problem = writeProblem(error, data);
+      if (problem) {
+        const section = row?.closest('#finalized-container') ? 'finalized' : 'active';
+        setMsg(document.getElementById(`${section}-msg`), 'err', `${label} wasn't deleted: ${problem}.`);
+        return;
       }
+      initAdmin();
     }
 
     startAuth();
