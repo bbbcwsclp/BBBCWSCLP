@@ -138,6 +138,9 @@
 
     .team-search-input {
       width: 100%;
+      padding-left: 2.4rem !important;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237c8a90' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: 0.8rem center; background-size: 18px;
       background-color: var(--card-bg);
       border: 1px solid var(--border);
       color: var(--text);
@@ -162,8 +165,14 @@
       display: flex;
       justify-content: center;
       gap: 0.5rem;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
     }
+    .filter-bar::-webkit-scrollbar { display: none; }
+    .filter-btn { flex-shrink: 0; }
+    @media (max-width: 480px) { .filter-bar { justify-content: flex-start; } }
 
     .filter-btn {
       background-color: var(--card-bg);
@@ -354,6 +363,110 @@
       h1.main-title { font-size: 2.4rem; margin-bottom: 1rem; }
       nav { margin-bottom: 1.5rem; }
     }
+
+    /* Game cards: a score bug per game */
+    .game-card {
+      background: var(--card-inner); border: 1px solid var(--border); border-radius: 8px;
+      padding: 0.7rem 0.9rem 0.75rem; display: flex; flex-direction: column; gap: 0.35rem;
+    }
+    .game-card.live { border-color: rgba(52, 214, 122, 0.45); }
+    .game-card.gc-ours { border-color: rgba(255, 176, 32, 0.45); background: linear-gradient(180deg, rgba(255, 176, 32, 0.07), var(--card-inner) 60%); }
+    .gc-top { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.1rem; }
+    .gc-status { font-family: var(--font-label); font-weight: 700; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-muted); }
+    .gc-status.live { color: var(--success); }
+    .gc-status.final { color: var(--text); }
+    .gc-tv { margin-left: auto; font-family: var(--font-label); font-weight: 600; font-size: 0.85rem; color: var(--text-muted); }
+    .situation-text { font-family: var(--font-label) !important; font-size: 0.9rem !important; }
+    .gc-team { display: grid; grid-template-columns: 28px 1fr auto auto; align-items: center; gap: 0.6rem; }
+    .gc-logo { width: 28px; height: 28px; object-fit: contain; }
+    .gc-name { font-family: var(--font-label); font-weight: 700; font-size: 1.1rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .gc-rank { font-family: var(--font-label); font-weight: 600; font-size: 0.85rem; color: var(--text-muted); grid-column: 3; }
+    .gc-score { grid-column: 4; font-family: var(--font-display); font-size: 1.6rem; line-height: 1; min-width: 2.2ch; text-align: right; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+    .game-card.live .gc-name, .game-card.live .gc-score, .game-card.sched .gc-name { color: var(--text); }
+    .gc-win .gc-name { color: var(--text); }
+    .gc-win .gc-score { color: var(--accent); }
+    .gc-odds { display: flex; gap: 1rem; font-family: var(--font-label); font-weight: 600; font-size: 0.85rem; color: var(--text-muted); padding-top: 0.25rem; border-top: 1px solid var(--border); margin-top: 0.15rem; }
+    .gc-picks { display: flex; flex-wrap: wrap; gap: 0.35rem; padding-top: 0.45rem; border-top: 1px dashed rgba(255, 176, 32, 0.35); margin-top: 0.15rem; }
+    .gc-pick { display: inline-flex; align-items: center; font-family: var(--font-label); font-weight: 700; font-size: 0.9rem; color: #ffd38a; }
+    .gc-pick.res-W { color: var(--success); }
+    .gc-pick.res-L { color: var(--danger); }
+    .pick-who {
+      font-family: var(--font-mono); font-weight: 700; font-size: 0.75rem; color: var(--text);
+      background: rgba(255, 255, 255, 0.07); border: 1px solid var(--border); border-radius: 4px;
+      padding: 0.05rem 0.35rem; margin-right: 0.4rem;
+    }
+    .games-heading {
+      font-family: var(--font-display); font-weight: 400; font-size: 1.3rem; letter-spacing: 0.5px; text-transform: uppercase;
+      color: var(--text); margin: 0.6rem 0 0.1rem;
+    }
+    .games-heading:first-child { margin-top: 0; }
+    .filter-btn.filter-ours { border-color: rgba(255, 176, 32, 0.55); color: var(--accent); }
+    .filter-btn.filter-ours:hover, .filter-btn.filter-ours.active { color: var(--bg); }
+    .filter-btn { min-height: 40px; }
+    .btn-retry { margin-left: 0.5rem; min-height: 36px; padding: 0 0.9rem; border-radius: 4px; border: 1px solid var(--accent); background: transparent; color: var(--accent); font-family: var(--font-label); font-weight: 700; font-size: 0.95rem; text-transform: uppercase; cursor: pointer; }
+    /* Win / loss / push marks, so results don't rely on colour alone */
+    .res-W::before, .res-L::before, .res-D::before {
+      content: ''; width: 0.8em; height: 0.8em; margin-right: 0.35em; flex-shrink: 0;
+      background: currentColor;
+      -webkit-mask: var(--res-icon) center / contain no-repeat; mask: var(--res-icon) center / contain no-repeat;
+    }
+    .res-W { --res-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.5 8.5l3.5 3.5L13.5 4' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+    .res-L { --res-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 4l8 8M12 4l-8 8' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E"); }
+    .res-D { --res-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8h9' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E"); }
+
+    /* Group scoreboard (same device as the Weekly page) */
+    .scoreboard {
+      display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 1px;
+      background: var(--border); border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+      margin-bottom: 0.5rem;
+    }
+    .sb-cell { background: var(--card-inner); padding: 0.9rem 0.5rem 0.8rem; }
+    .sb-label { font-family: var(--font-label); font-weight: 700; font-size: 0.85rem; letter-spacing: 1px; text-transform: uppercase; color: var(--text-muted); }
+    .sb-big { font-family: var(--font-display); font-size: 2.1rem; line-height: 1.05; margin: 0.25rem 0 0.15rem; color: var(--text); font-variant-numeric: tabular-nums; }
+    .sb-detail { font-family: var(--font-label); font-weight: 600; font-size: 0.9rem; color: var(--text-muted); }
+    .sb-main .sb-big { color: var(--accent); font-size: 2.5rem; }
+
+    /* Week strip */
+    .week-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.4rem; margin-bottom: 1.75rem; }
+    .week-tile {
+      position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-height: 58px; padding: 0.35rem 0.1rem; border-radius: 6px; text-decoration: none;
+      background: var(--card-inner); border: 1px solid var(--border); color: var(--text);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .week-tile:hover { border-color: var(--accent); }
+    .week-tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .wt-num { font-family: var(--font-label); font-weight: 700; font-size: 0.8rem; color: var(--text-muted); letter-spacing: 0.5px; }
+    .wt-rec { font-family: var(--font-display); font-size: 1.15rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+    .ws-up { background: rgba(52, 214, 122, 0.1); border-color: rgba(52, 214, 122, 0.35); }
+    .ws-up .wt-rec { color: var(--success); }
+    .ws-down { background: rgba(255, 107, 107, 0.08); border-color: rgba(255, 107, 107, 0.3); }
+    .ws-down .wt-rec { color: var(--danger); }
+    .ws-hit { border: 2px solid var(--accent); }
+    .wt-hit {
+      position: absolute; top: -8px; left: 50%; transform: translateX(-50%);
+      font-family: var(--font-label); font-weight: 700; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px;
+      background: var(--accent); color: var(--bg); padding: 0 0.3rem; border-radius: 3px; line-height: 1.35;
+    }
+
+    /* Week cards */
+    .parlay-outcome {
+      font-family: var(--font-label); font-size: 0.85rem; font-weight: 700; letter-spacing: 0.5px;
+      padding: 0.15rem 0.5rem; border-radius: 10px; color: var(--text-muted); border: 1px solid var(--border);
+    }
+    .parlay-outcome.po-hit { color: var(--bg); background: var(--accent); border-color: var(--accent); }
+    .pick-who {
+      font-family: var(--font-mono); font-weight: 700; font-size: 0.75rem;
+      color: var(--text); background: rgba(255, 255, 255, 0.07); border: 1px solid var(--border);
+      border-radius: 4px; padding: 0.05rem 0.35rem; margin-right: 0.4rem;
+    }
+    .week-history-card-header { font-size: 1.35rem; }
+    @media (max-width: 480px) {
+      .sb-big { font-size: 1.6rem; }
+      .sb-main .sb-big { font-size: 1.9rem; }
+      .week-strip { gap: 0.3rem; }
+      .wt-rec { font-size: 1rem; }
+    }
   </style>
 </head>
 <body>
@@ -373,9 +486,10 @@
     </nav>
 
     <div class="controls-wrapper">
-      <input type="text" id="team-search" class="team-search-input" placeholder="🔍 Search team name or abbreviation (e.g. Alabama, USC, Ohio State)..." oninput="renderGames()">
+      <input type="text" id="team-search" class="team-search-input" placeholder="Search a team, e.g. Alabama or USC" aria-label="Search teams" oninput="renderGames()">
       
       <div class="filter-bar">
+        <button class="filter-btn filter-ours" id="filter-ours" onclick="filterGames('ours', event)" hidden>Our picks</button>
         <button class="filter-btn active" onclick="filterGames('all', event)">All FBS</button>
         <button class="filter-btn" onclick="filterGames('sec', event)">SEC</button>
         <button class="filter-btn" onclick="filterGames('big10', event)">Big Ten</button>
@@ -390,6 +504,192 @@
   </div>
 
   <script>
+    const SUPABASE_URL = 'https://gutmpjminpqhtwtilbzx.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd1dG1wam1pbnBxaHR3dGlsYnp4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc0MjgzNzYsImV4cCI6MjEwMzAwNDM3Nn0.wcK0JX-Ze-UyN_-zwAtbYsLz15-xVB1fj3YtJV0y4jI';
+    const _supabase = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+    function esc(v) {
+      return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    // ---- Team matching: copied from index.html. Change the two together. ----
+    // Aliases map shorthand/nicknames people type into a pick to the term ESPN
+    // actually uses in its team fields (shortDisplayName, name, etc). Keep these
+    // as SHORT forms (e.g. 'texas', not 'texas longhorns') so they line up
+    // exactly with ESPN's shortDisplayName and the exact-match pass below can
+    // find them.
+    const TEAM_ALIASES = {
+      'sac': 'sacramento state',
+      'jax state': 'jacksonville state',
+      'unc': 'north carolina',
+      'usc': 'southern cal',
+      'tex': 'texas',
+      'bama': 'alabama',
+      'miss st': 'mississippi state',
+      'ms st': 'mississippi state',
+      'mississippi st': 'mississippi state',
+      'uga': 'georgia',
+      // ESPN abbreviates these as "Georgia St" / "Ga Southern" (not the full
+      // "Georgia State"/"Georgia Southern"), so aliasing to the full name
+      // missed the exact-match pass and fell through to fuzzy matching,
+      // where "georgia state"/"georgia southern" both contain "georgia" as a
+      // substring and incorrectly matched the Georgia Bulldogs' own game.
+      // Aliasing straight to ESPN's stable abbreviation code sidesteps that
+      // fuzzy fallback entirely.
+      'ga state': 'gast',
+      'ga st': 'gast',
+      'usc': 'usc trojans',
+      'ga southern': 'gaso',
+      'ut': 'tennessee'
+    };
+
+    function getTeamSearchTerms(selection) {
+      if (!selection) return [];
+      let clean = selection.trim().toLowerCase();
+      clean = clean.replace(/\b(team total|tt)\b/gi, '');
+      // Strip half/quarter qualifiers (e.g. "1H", "2H", "1Q"-"4Q") BEFORE the
+      // trailing-number strip below — otherwise a line like "UGA -13.5 1H"
+      // doesn't end in a number and the spread never gets stripped off.
+      clean = clean.replace(/\b([12]h|[1-4]q|1st half|2nd half|1st quarter|2nd quarter|3rd quarter|4th quarter)\b/gi, '').trim();
+      clean = clean.replace(/\b[ou]\s*\d+(\.\d+)?\b/gi, '').trim();
+      clean = clean.replace(/([+-]?\d+(\.\d+)?)$/, '').trim();
+      clean = clean.replace(/\s+/g, ' ').trim();
+
+      let terms = [];
+      if (clean.includes('/')) {
+        terms = clean.split('/').map(t => t.trim());
+      } else {
+        terms = [clean];
+      }
+
+      let expanded = [];
+      terms.forEach(t => {
+        // Exact match check for shorthand codes like 'tex' to prevent substring collisions (e.g., North Texas)
+        if (TEAM_ALIASES[t]) {
+          expanded.push(TEAM_ALIASES[t]);
+        } else {
+          expanded.push(t);
+        }
+      });
+      return expanded;
+    }
+
+    // Team-matching is done in two passes rather than one hardcoded list of
+    // "known ambiguous pairs." Any short team name can be a substring of a
+    // longer one (Alabama/North Alabama, Georgia/Georgia Tech, Texas/North
+    // Texas/Texas State, Miami/Miami OH, ...) so a single fuzzy .includes()
+    // pass is inherently unsafe. Instead:
+    //   1) EXACT pass: term must equal (not just be contained in) one of the
+    //      team's fields. This is unambiguous and resolves the vast majority
+    //      of picks, including all the substring collisions above.
+    //   2) FUZZY pass (fallback only): substring matching, for odd cases where
+    //      a pick's text doesn't exactly match any ESPN field (e.g. partial
+    //      nicknames not covered by TEAM_ALIASES).
+    // The exact pass is tried across ALL candidates before ever falling back
+    // to fuzzy, so a fuzzy match on the wrong team never wins over an exact
+    // match on the right one.
+    function teamFields(team) {
+      return {
+        name: (team.name || '').toLowerCase(),
+        shortName: (team.shortDisplayName || '').toLowerCase(),
+        displayName: (team.displayName || '').toLowerCase(),
+        abbreviation: (team.abbreviation || '').toLowerCase()
+      };
+    }
+
+    function teamMatchesExact(term, team) {
+      if (!term) return false;
+      const f = teamFields(team);
+      return term === f.name || term === f.shortName || term === f.displayName || term === f.abbreviation;
+    }
+
+    // Plain substring matching let "kentucky" match "W Kentucky" / "Western
+    // Kentucky Hilltoppers" (and "georgia" match "Georgia Tech", etc.), so on
+    // a week the picked team wasn't in ESPN's feed, its pick got graded
+    // against a different team's game. Names now only fuzzy-match when one
+    // starts with the other and what's left over is nothing, punctuation
+    // (e.g. a stray non-ASCII minus sign), or the team's mascot.
+    function namesLooselyMatch(term, field, mascot) {
+      if (!term || !field) return false;
+      const [shorter, longer] = term.length <= field.length ? [term, field] : [field, term];
+      if (!longer.startsWith(shorter)) return false;
+      const rest = longer.slice(shorter.length).trim();
+      return rest === '' || !/[a-z]/.test(rest) || rest === mascot;
+    }
+
+    function teamMatchesFuzzy(term, team) {
+      if (!term) return false;
+      const f = teamFields(team);
+      return f.name.includes(term) || term.includes(f.name) ||
+             namesLooselyMatch(term, f.shortName, f.name) ||
+             namesLooselyMatch(term, f.displayName, f.name) ||
+             f.abbreviation === term;
+    }
+
+    // Finds the ESPN event matching any of searchTerms, preferring an event
+    // with an EXACT field match over one that only matches fuzzily.
+    function findMatchedEvent(searchTerms, espnEvents) {
+      const exact = espnEvents.find(ev =>
+        ev.competitions[0].competitors.some(c => searchTerms.some(term => teamMatchesExact(term, c.team)))
+      );
+      if (exact) return exact;
+      return espnEvents.find(ev =>
+        ev.competitions[0].competitors.some(c => searchTerms.some(term => teamMatchesFuzzy(term, c.team)))
+      );
+    }
+
+    // ---- end of copied matching code ----
+
+    async function getCurrentWeek() {
+      const { data: manualWeeks, error: manualError } = await _supabase
+        .from('weeks')
+        .select('*')
+        .eq('status', 'open')
+        .limit(1);
+
+      if (manualError) console.error('Failed to check manually-open weeks:', manualError);
+      if (manualWeeks && manualWeeks.length > 0) return manualWeeks[0];
+
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const { data: dateWeeks, error: dateError } = await _supabase
+        .from('weeks')
+        .select('*')
+        .lte('start_date', todayStr)
+        .neq('status', 'closed')
+        .order('start_date', { ascending: false })
+        .limit(1);
+
+      if (dateError) console.error('Failed to check date-activated weeks:', dateError);
+      if (dateWeeks && dateWeeks.length > 0) return dateWeeks[0];
+
+      return null;
+    }
+
+
+    // This week's league picks, grouped by ESPN event id: { eventId: [pick, ...] }.
+    let picksByEvent = {};
+    let leagueWeek = null;
+    let leaguePicks = [];
+    async function loadLeaguePicks() {
+      if (!_supabase) return;
+      try {
+        leagueWeek = await getCurrentWeek();
+        if (!leagueWeek) return;
+        const { data } = await _supabase.from('picks').select('selection, is_parlay, result, players(initials)').eq('week_id', leagueWeek.id);
+        leaguePicks = data || [];
+      } catch (e) { console.error('Could not load league picks:', e); }
+    }
+    function indexPicks() {
+      picksByEvent = {};
+      leaguePicks.forEach(p => {
+        const ev = findMatchedEvent(getTeamSearchTerms(p.selection), rawEvents);
+        if (!ev) return;
+        (picksByEvent[ev.id] = picksByEvent[ev.id] || []).push(p);
+      });
+      const btn = document.getElementById('filter-ours');
+      if (btn) btn.hidden = Object.keys(picksByEvent).length === 0;
+    }
+
     let rawEvents = [];
     let currentFilter = 'all';
     let hasLoadedOnce = false;
@@ -415,12 +715,13 @@
 
         rawEvents = data.events;
         hasLoadedOnce = true;
+        indexPicks();
         renderGames();
 
       } catch (err) {
         console.error('Error loading scores:', err);
         if (!hasLoadedOnce) {
-          container.innerHTML = '<div class="error-msg">Could not load live FBS scores. Please try again later.</div>';
+          container.innerHTML = '<div class="error-msg">Couldn\'t reach ESPN for scores. <button class="btn-retry" onclick="fetchScores(false)">Retry</button></div>';
         }
       }
     }
@@ -440,7 +741,9 @@
       let filteredEvents = rawEvents;
 
       // Conference Filtering Logic
-      if (currentFilter !== 'all') {
+      if (currentFilter === 'ours') {
+        filteredEvents = filteredEvents.filter(event => picksByEvent[event.id]);
+      } else if (currentFilter !== 'all') {
         filteredEvents = filteredEvents.filter(event => {
           const comp = event.competitions[0];
           const homeConf = comp.competitors[0]?.team?.conferenceId;
@@ -484,10 +787,12 @@
           return 4;
         };
 
-        return getPriority(stateA) - getPriority(stateB);
+        const ours = (e) => picksByEvent[e.id] ? 0 : 1;
+        return (ours(a) - ours(b)) || (getPriority(stateA) - getPriority(stateB));
       });
 
       let html = `<div class="compact-scores-grid">`;
+      let oursHeading = false, restHeading = false;
 
       filteredEvents.forEach(event => {
         const competition = event.competitions[0];
@@ -513,7 +818,7 @@
         if (statusType === 'in' && competition.situation) {
           const sit = competition.situation;
           if (sit.downText && sit.shortDisplayName) {
-            situationHTML = `<span class="situation-text">🏈 ${sit.downText} &bull; ${sit.shortDisplayName}</span>`;
+            situationHTML = `<span class="situation-text">${esc(sit.downText)} · ${esc(sit.shortDisplayName)}</span>`;
           }
         }
 
@@ -522,55 +827,40 @@
           : '';
 
         const oddsObj = competition.odds && competition.odds.length > 0 ? competition.odds[0] : null;
-        const spreadText = oddsObj?.details ? `Spread: ${oddsObj.details}` : '';
-        const ouText = oddsObj?.overUnder ? `O/U: ${oddsObj.overUnder}` : '';
+        const spreadText = oddsObj?.details ? `Spread ${oddsObj.details}` : '';
+        const ouText = oddsObj?.overUnder ? `O/U ${oddsObj.overUnder}` : '';
 
         let badgeClass = 'sched';
         let statusLabel = statusDetail;
-        if (statusType === 'in') {
-          badgeClass = 'live';
-          statusLabel = `LIVE • ${statusDetail}`;
-        } else if (statusType === 'post') {
-          badgeClass = 'final';
-          statusLabel = 'FINAL';
-        }
+        if (statusType === 'in') { badgeClass = 'live'; statusLabel = `Live · ${statusDetail}`; }
+        else if (statusType === 'post') { badgeClass = 'final'; statusLabel = 'Final'; }
 
         const isHomeWinner = statusType === 'post' && parseInt(homeScore, 10) > parseInt(awayScore, 10);
         const isAwayWinner = statusType === 'post' && parseInt(awayScore, 10) > parseInt(homeScore, 10);
 
+        const ourPicks = picksByEvent[event.id] || [];
+        if (currentFilter !== 'ours' && ourPicks.length && !oursHeading) { html += `<div class="games-heading">Our picks</div>`; oursHeading = true; }
+        if (currentFilter !== 'ours' && !ourPicks.length && oursHeading && !restHeading) { html += `<div class="games-heading">All games</div>`; restHeading = true; }
+
+        const teamRow = (t, abbr, rank, logo, score, win) => `
+          <div class="gc-team ${win ? 'gc-win' : ''}">
+            <img src="${esc(logo)}" class="gc-logo" alt="" onerror="this.style.visibility='hidden'">
+            <span class="gc-name">${esc(t.team.shortDisplayName || abbr)}</span>
+            ${rank ? `<span class="gc-rank">${rank}</span>` : ''}
+            <span class="gc-score">${statusType === 'pre' ? '' : esc(score)}</span>
+          </div>`;
+
         html += `
-          <div class="compact-card">
-            <div class="compact-left">
-              <div class="game-meta-row">
-                <span class="compact-status ${badgeClass}">${statusLabel}</span>
-                ${situationHTML}
-                ${broadcast ? `<span class="broadcast-text">📺 ${broadcast}</span>` : ''}
-              </div>
-              ${(spreadText || ouText) ? `
-                <div class="odds-line">
-                  ${spreadText ? `<span>${spreadText}</span>` : ''}
-                  ${ouText ? `<span>${ouText}</span>` : ''}
-                </div>
-              ` : ''}
+          <div class="game-card ${badgeClass} ${ourPicks.length ? 'gc-ours' : ''}">
+            <div class="gc-top">
+              <span class="gc-status ${badgeClass}">${esc(statusLabel)}</span>
+              ${situationHTML}
+              ${broadcast ? `<span class="gc-tv">${esc(broadcast)}</span>` : ''}
             </div>
-            <div class="compact-teams">
-              <div class="compact-team-row">
-                <img src="${awayLogo}" class="compact-logo" onerror="this.style.display='none'">
-                <div class="compact-team-name-wrap">
-                  <span class="compact-team-abbr ${isAwayWinner ? 'winner' : ''}">${awayAbbr}</span>
-                  ${awayRank ? `<span class="compact-team-rank">${awayRank}</span>` : ''}
-                </div>
-                <span class="compact-score ${isAwayWinner ? 'winner' : ''}">${statusType === 'pre' ? '-' : awayScore}</span>
-              </div>
-              <div class="compact-team-row">
-                <img src="${homeLogo}" class="compact-logo" onerror="this.style.display='none'">
-                <div class="compact-team-name-wrap">
-                  <span class="compact-team-abbr ${isHomeWinner ? 'winner' : ''}">${homeAbbr}</span>
-                  ${homeRank ? `<span class="compact-team-rank">${homeRank}</span>` : ''}
-                </div>
-                <span class="compact-score ${isHomeWinner ? 'winner' : ''}">${statusType === 'pre' ? '-' : homeScore}</span>
-              </div>
-            </div>
+            ${teamRow(awayTeam, awayAbbr, awayRank, awayLogo, awayScore, isAwayWinner)}
+            ${teamRow(homeTeam, homeAbbr, homeRank, homeLogo, homeScore, isHomeWinner)}
+            ${(spreadText || ouText) ? `<div class="gc-odds">${spreadText ? `<span>${esc(spreadText)}</span>` : ''}${ouText ? `<span>${esc(ouText)}</span>` : ''}</div>` : ''}
+            ${ourPicks.length ? `<div class="gc-picks">${ourPicks.map(p => `<span class="gc-pick ${p.result ? 'res-' + esc(p.result) : ''}"><span class="pick-who">${esc(p.players?.initials || '??')}</span>${esc(p.selection)}</span>`).join('')}</div>` : ''}
           </div>
         `;
       });
@@ -579,6 +869,7 @@
       container.innerHTML = html;
     }
 
+    loadLeaguePicks().then(() => { if (hasLoadedOnce) { indexPicks(); renderGames(); } });
     fetchScores(false);
 
     setInterval(() => {

@@ -354,7 +354,7 @@
       flex-shrink: 0;
     }
 
-    .champ-info h4 {
+    .champ-info h4, .champ-info .champ-name {
       font-family: var(--font-label);
       font-size: 1.2rem;
       font-weight: 700;
@@ -377,6 +377,60 @@
       h1.main-title { font-size: 2.4rem; margin-bottom: 1rem; }
       nav { margin-bottom: 1.5rem; }
     }
+
+    /* Belt holder hero */
+    .holder-card {
+      display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1.1rem;
+      padding: 1.25rem; border-radius: 12px; text-align: left;
+      border: 1px solid rgba(255, 176, 32, 0.5);
+      background:
+        radial-gradient(ellipse 420px 220px at 15% 50%, rgba(255, 176, 32, 0.14), transparent 70%),
+        linear-gradient(135deg, #14191d 0%, #0a0e10 100%);
+      box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.6);
+    }
+    .holder-avatar { width: 124px; height: 124px; border-radius: 50%; object-fit: cover; border: 3px solid var(--accent); background: var(--card-inner); }
+    .holder-label { font-weight: 700; color: var(--accent); }
+    .holder-name { font-family: var(--font-display); font-size: 2.3rem; line-height: 1; text-transform: uppercase; letter-spacing: 0.5px; margin: 0 0 0.45rem; }
+    .holder-sub { font-family: var(--font-label); font-weight: 600; font-size: 1rem; color: var(--text-muted); display: flex; align-items: center; flex-wrap: wrap; }
+    .holder-stat { text-align: center; padding-left: 1rem; border-left: 1px solid var(--border); }
+    .hs-big { display: block; font-family: var(--font-display); font-size: 2rem; line-height: 1; font-variant-numeric: tabular-nums; }
+    .hs-label { display: block; font-family: var(--font-label); font-weight: 600; font-size: 0.85rem; color: var(--text-muted); margin-top: 0.3rem; white-space: nowrap; }
+    .pick-who {
+      font-family: var(--font-mono); font-weight: 700; font-size: 0.75rem; color: var(--text);
+      background: rgba(255, 255, 255, 0.07); border: 1px solid var(--border); border-radius: 4px;
+      padding: 0.05rem 0.35rem; margin-right: 0.45rem; vertical-align: middle;
+    }
+    .champ-info .champ-name .pick-who { margin: 0 0 0 0.35rem; }
+
+    /* Titles board */
+    .titles-board {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 1px;
+      background: var(--border); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 0.5rem;
+    }
+    .title-cell { background: var(--card-inner); padding: 0.9rem 0.4rem 0.8rem; display: flex; flex-direction: column; align-items: center; }
+    .title-avatar { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; border: 2px solid var(--border); background: var(--card-bg); font-size: 1rem; }
+    .tc-top .title-avatar { border-color: var(--accent); }
+    .tc-count { font-family: var(--font-display); font-size: 2.2rem; line-height: 1; margin-top: 0.45rem; }
+    .tc-top .tc-count { color: var(--accent); }
+    .tc-name { font-family: var(--font-label); font-weight: 700; font-size: 1rem; letter-spacing: 0.5px; }
+    .tc-years { font-family: var(--font-label); font-weight: 600; font-size: 0.85rem; color: var(--text-muted); }
+
+    .section-title { margin-top: 2rem; }
+    .hit-banner { margin-bottom: 0.5rem; }
+    .champ-block { padding: 0.8rem 1rem; }
+    .champ-avatar { width: 60px; height: 60px; }
+    .champ-info p { font-size: 0.8rem; }
+    .champ-year { font-family: var(--font-display); font-weight: 400; font-size: 1.35rem; }
+
+    @media (max-width: 480px) {
+      .holder-card { grid-template-columns: auto 1fr; gap: 0.9rem; padding: 1rem; }
+      .holder-avatar { width: 92px; height: 92px; }
+      .holder-name { font-size: 1.8rem; }
+      .holder-stat { grid-column: 1 / -1; display: flex; align-items: baseline; justify-content: center; gap: 0.6rem; border-left: 0; border-top: 1px solid var(--border); padding: 0.7rem 0 0; }
+      .hs-label { margin-top: 0; }
+      .titles-board { grid-template-columns: repeat(4, 1fr); }
+      .title-avatar { width: 44px; height: 44px; }
+    }
   </style>
 </head>
 <body>
@@ -395,10 +449,14 @@
       <a href="scores.html">Scores</a>
     </nav>
 
+    <div id="content-container">
+      <div style="color: var(--text-muted);">Loading Hall of Fame...</div>
+    </div>
+
+    <h2 class="section-title">Legendary Slip</h2>
     <div class="hit-banner">
       <div class="hit-banner-top">
         <div>
-          <div class="hit-banner-eyebrow">🏆 Legendary Slip</div>
           <div class="hit-banner-title">Week 4 Parlay — Hit</div>
         </div>
         <div class="hit-banner-odds">+2000</div>
@@ -439,9 +497,8 @@
       </div>
     </div>
 
-    <div id="content-container">
-      <div style="color: var(--text-muted);">Loading Hall of Fame...</div>
-    </div>
+
+    <div id="history-container"></div>
   </div>
 
   <script>
@@ -512,63 +569,80 @@
         }
       }
 
+      // Belt history (newest first). Edit this list when a new champion is crowned.
+      const champions = [
+        { year: '2025', name: 'Dylan Turner' },
+        { year: '2024', name: 'Caleb' },
+        { year: '2023', name: 'Harler' },
+        { year: '2022', name: 'Austin Turner' },
+        { year: '2021', name: 'Austin Turner' }
+      ];
+      const initialsOf = name => (nameOverrides[name.trim().toLowerCase()] || '').toUpperCase();
+
+      // The belt holder's current-season record and rank, ranked the same way as Standings.
+      let holderLine = '';
+      const holder = champions[0];
+      const { data: picks } = await _supabase.from('picks').select('player_id, result');
+      if (picks && players) {
+        const rows = players.map(pl => {
+          const mine = picks.filter(x => x.player_id === pl.id);
+          const w = mine.filter(x => x.result === 'W').length, l = mine.filter(x => x.result === 'L').length, d = mine.filter(x => x.result === 'D').length;
+          const pts = w + d * 0.5, dec = w + l + d;
+          return { initials: (pl.initials || '').toUpperCase(), w, l, d, pts, pct: dec ? pts / dec : 0 };
+        }).sort((a, b) => (b.pts - a.pts) || (b.w - a.w) || (b.pct - a.pct));
+        const me = rows.find(r => r.initials === initialsOf(holder.name));
+        if (me) {
+          const rank = rows.findIndex(r => r.pts === me.pts && r.w === me.w && r.pct === me.pct) + 1;
+          const ord = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 >> 3 ^ 1 && n % 10) || 0] || 'th');
+          holderLine = `<div class="holder-stat"><span class="hs-big">${me.w}–${me.l}${me.d ? `–${me.d}` : ''}</span><span class="hs-label">This season · ${ord(rank)}</span></div>`;
+        }
+      }
+
       let html = '';
 
-      // Top Stacked Featured Blocks
-      html += `<div class="featured-stack">`;
-
-      // 1. Reigning Defending Champion (Dylan Turner)
+      // The belt holder leads the page
       html += `
-        <div class="featured-card">
-          ${getAvatarHTML('Dylan Turner', 'featured-avatar')}
-          <div class="featured-info">
-            <h3>🏆 Reigning & Defending Champion</h3>
-            <div class="featured-name">Dylan Turner</div>
-            <div class="featured-sub">2025 Season Belt Holder</div>
+        <div class="holder-card">
+          ${getAvatarHTML(holder.name, 'holder-avatar')}
+          <div class="holder-info">
+            <div class="holder-name">${holder.name}</div>
+            <div class="holder-sub"><span class="pick-who">${initialsOf(holder.name)}</span><span class="holder-label">Belt holder</span>&nbsp;· ${holder.year} champion</div>
           </div>
+          ${holderLine}
         </div>
       `;
 
-      // 2. Most Wins / All-Time Great (Austin Turner)
-      html += `
-        <div class="featured-card">
-          ${getAvatarHTML('Austin Turner', 'featured-avatar')}
-          <div class="featured-info">
-            <h3>👑 Most Wins</h3>
-            <div class="featured-name">Austin Turner</div>
-            <div class="featured-sub">2x Champion (2021 & 2022)</div>
-          </div>
-        </div>
-      `;
-
-      html += `</div>`; // Close featured-stack
-
-      // Chronological Belt History Blocks
-      const champions = [
-        { year: '2025', name: 'Dylan Turner', role: 'Defending Champion' },
-        { year: '2024', name: 'Caleb', role: 'Belt Champion' },
-        { year: '2023', name: 'Harler', role: 'Belt Champion' },
-        { year: '2022', name: 'Austin Turner', role: 'Belt Champion' },
-        { year: '2021', name: 'Austin Turner', role: 'Belt Champion' }
-      ];
-
-      html += `<div class="section-title">Championship Belt History</div>`;
-      html += `<div class="champs-grid">`;
-
-      champions.forEach(c => {
+      // Title count
+      const titles = {};
+      champions.forEach(c => { (titles[c.name] = titles[c.name] || []).push(c.year); });
+      const titleRows = Object.entries(titles).sort((a, b) => (b[1].length - a[1].length) || (b[1][0] - a[1][0]));
+      html += `<h2 class="section-title">Titles</h2><div class="titles-board">`;
+      titleRows.forEach(([name, years]) => {
         html += `
+          <div class="title-cell ${years.length > 1 ? 'tc-top' : ''}">
+            ${getAvatarHTML(name, 'title-avatar')}
+            <div class="tc-count">${years.length}</div>
+            <div class="tc-name">${initialsOf(name) || name}</div>
+            <div class="tc-years">${[...years].sort().join(', ')}</div>
+          </div>`;
+      });
+      html += `</div>`;
+
+      // Belt history goes after the Legendary Slip
+      let hist = `<h2 class="section-title">Belt History</h2><div class="champs-grid">`;
+      champions.forEach((c, i) => {
+        hist += `
           <div class="champ-block">
             <div class="champ-year">${c.year}</div>
             ${getAvatarHTML(c.name, 'champ-avatar')}
             <div class="champ-info">
-              <h4>${c.name}</h4>
-              <p>${c.role}</p>
+              <h3 class="champ-name">${c.name} <span class="pick-who">${initialsOf(c.name)}</span></h3>
+              <p>${i === 0 ? 'Belt holder' : 'Champion'}</p>
             </div>
-          </div>
-        `;
+          </div>`;
       });
-
-      html += `</div>`;
+      hist += `</div>`;
+      document.getElementById('history-container').innerHTML = hist;
 
       container.innerHTML = html;
     }
