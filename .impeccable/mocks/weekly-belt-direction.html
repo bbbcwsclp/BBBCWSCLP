@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BBBCWSCLP — Weekly mockup (Hall of Fame direction)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* Leather and gold: the belt the league actually fights over */
+    --leather: #1a110d;
+    --leather-2: #24170f;
+    --leather-3: #2f1f15;
+    --stitch: #5b3a22;
+    --gold: #e0ac3e;
+    --gold-hi: #f6d27a;
+    --gold-lo: #9c6f1d;
+    --ink: #f4ead9;
+    --ink-2: #c7b59b;
+    --ink-3: #9a876d;
+    --win: #4cd884;
+    --win-bg: rgba(76, 216, 132, 0.12);
+    --loss: #ff6b5c;
+    --loss-bg: rgba(255, 107, 92, 0.12);
+    --live: #ffd36b;
+    --live-bg: rgba(255, 211, 107, 0.12);
+    --display: 'Anton', 'Arial Narrow', sans-serif;
+    --label: 'Barlow Condensed', system-ui, sans-serif;
+    --body: 'Barlow', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  ::selection { background: var(--gold); color: var(--leather); }
+  body {
+    background: #0d0907;
+    color: var(--ink);
+    font-family: var(--body);
+    padding: 40px 32px 64px;
+  }
+  .board { max-width: 1320px; margin: 0 auto; }
+  .board > h1 {
+    font-family: var(--display); font-weight: 400; font-size: 2rem;
+    letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 6px;
+  }
+  .board > p { color: var(--ink-2); max-width: 70ch; line-height: 1.5; margin-bottom: 36px; }
+  .frames { display: flex; gap: 40px; flex-wrap: wrap; align-items: flex-start; }
+  .frame-wrap { width: 390px; }
+  .frame-cap {
+    font-family: var(--label); font-weight: 700; font-size: 1.05rem;
+    text-transform: uppercase; letter-spacing: 0.6px; color: var(--ink); margin-bottom: 4px;
+  }
+  .frame-note { font-size: 0.85rem; color: var(--ink-3); margin-bottom: 12px; line-height: 1.4; }
+
+  /* ---------- the phone screen ---------- */
+  .phone {
+    width: 390px; min-height: 844px; overflow: hidden;
+    border-radius: 28px; border: 1px solid #3a281b;
+    background:
+      radial-gradient(ellipse 420px 260px at 50% 120px, rgba(224, 172, 62, 0.10), transparent 70%),
+      var(--leather);
+    box-shadow: 0 24px 60px -20px rgba(0,0,0,0.8);
+    font-feature-settings: "tnum" 1;
+  }
+
+  .topbar {
+    display: flex; align-items: center; gap: 10px;
+    padding: 14px 16px 10px;
+  }
+  .topbar img { width: 34px; height: 34px; object-fit: contain; }
+  .wordmark { font-family: var(--display); font-size: 1.3rem; letter-spacing: 1px; }
+
+  .tabs {
+    display: flex; gap: 2px; padding: 0 8px; overflow-x: auto;
+    border-bottom: 1px solid var(--stitch);
+  }
+  .tabs a {
+    font-family: var(--label); font-weight: 600; font-size: 0.95rem;
+    text-transform: uppercase; letter-spacing: 0.5px;
+    color: var(--ink-2); text-decoration: none;
+    min-height: 44px; display: flex; align-items: center; padding: 0 7px;
+    border-bottom: 3px solid transparent; white-space: nowrap;
+  }
+  .tabs a.on { color: var(--gold-hi); border-bottom-color: var(--gold); }
+
+  /* ---------- the belt: week plate ---------- */
+  .belt {
+    margin: 18px 12px 6px; position: relative;
+    display: flex; align-items: center;
+  }
+  .strap {
+    flex: 1; height: 54px;
+    background:
+      repeating-linear-gradient(90deg, transparent 0 9px, rgba(0,0,0,0.12) 9px 10px),
+      linear-gradient(180deg, #3b2416, #2a190f);
+    border-top: 1.5px dashed var(--stitch);
+    border-bottom: 1.5px dashed var(--stitch);
+  }
+  .strap.l { border-radius: 10px 0 0 10px; }
+  .strap.r { border-radius: 0 10px 10px 0; }
+  .plate {
+    flex: 0 0 214px; padding: 12px 10px 11px; text-align: center;
+    color: #2a1706;
+    background:
+      radial-gradient(ellipse at 50% 30%, rgba(255,255,255,0.45), transparent 60%),
+      linear-gradient(160deg, var(--gold-hi), var(--gold) 45%, var(--gold-lo));
+    border-radius: 16px 16px 22px 22px / 16px 16px 30px 30px;
+    box-shadow:
+      inset 0 0 0 2px rgba(255,236,180,0.55),
+      inset 0 0 0 5px rgba(120,80,20,0.35),
+      0 8px 18px -6px rgba(0,0,0,0.7);
+  }
+  .plate .wk { font-family: var(--display); font-size: 2.6rem; line-height: 0.95; letter-spacing: 1px; }
+  .plate .tally {
+    font-family: var(--label); font-weight: 700; font-size: 1.05rem;
+    text-transform: uppercase; letter-spacing: 1px; margin-top: 3px;
+  }
+  .plate .tally b { font-weight: 700; }
+  .plate.small .wk { font-size: 1.9rem; }
+
+  .status-line {
+    display: flex; justify-content: center; gap: 8px; flex-wrap: wrap;
+    padding: 10px 16px 4px;
+  }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: var(--label); font-weight: 700; font-size: 0.9rem;
+    text-transform: uppercase; letter-spacing: 0.5px;
+    padding: 4px 10px; border-radius: 999px; border: 1px solid var(--stitch); color: var(--ink-2);
+  }
+  .pill.live { color: var(--live); border-color: rgba(255,211,107,0.45); background: var(--live-bg); }
+  .pill.w { color: var(--win); border-color: rgba(76,216,132,0.45); background: var(--win-bg); }
+  .pill.l { color: var(--loss); border-color: rgba(255,107,92,0.45); background: var(--loss-bg); }
+  .updated { text-align: center; font-size: 0.8rem; color: var(--ink-3); padding-bottom: 4px; }
+
+  /* ---------- sections ---------- */
+  .sec { padding: 14px 12px 4px; }
+  .sec-head {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 0 4px 8px;
+  }
+  .sec-head h2 { font-family: var(--display); font-weight: 400; font-size: 1.35rem; letter-spacing: 0.5px; text-transform: uppercase; }
+  .sec-head span { font-family: var(--label); font-weight: 600; font-size: 0.95rem; color: var(--ink-2); }
+
+  .rows { background: var(--leather-2); border: 1px solid var(--stitch); border-radius: 14px; overflow: hidden; }
+  .row {
+    display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center;
+    padding: 10px 12px; min-height: 64px;
+  }
+  .row + .row { border-top: 1px solid rgba(91,58,34,0.6); }
+
+  .medal {
+    width: 44px; height: 44px; border-radius: 50%; position: relative;
+    background: var(--leather-3); display: grid; place-items: center;
+    font-family: var(--display); font-size: 1rem; color: var(--ink-2);
+    box-shadow: 0 0 0 2px var(--stitch);
+  }
+  .medal img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+  .row.w .medal { box-shadow: 0 0 0 2px var(--win); }
+  .row.l .medal { box-shadow: 0 0 0 2px rgba(255,107,92,0.55); }
+  .row.l .medal img { filter: grayscale(0.7) brightness(0.8); }
+  .row.lv .medal { box-shadow: 0 0 0 2px var(--live); }
+  .belt-holder::after {
+    content: ""; position: absolute; right: -3px; bottom: -3px; width: 16px; height: 16px; border-radius: 50%;
+    background: linear-gradient(160deg, var(--gold-hi), var(--gold-lo));
+    box-shadow: 0 0 0 2px var(--leather-2);
+  }
+
+  .who { min-width: 0; }
+  .who .n { font-family: var(--label); font-weight: 700; font-size: 1.1rem; line-height: 1.1; }
+  .who .n small { font-weight: 600; font-size: 0.9rem; color: var(--ink-3); margin-left: 4px; }
+  .who .sel { display: flex; align-items: center; gap: 6px; font-size: 0.95rem; color: var(--ink-2); margin-top: 2px; }
+  .who .sel img { width: 18px; height: 18px; object-fit: contain; flex-shrink: 0; }
+  .who .sel span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .res { text-align: right; font-family: var(--label); }
+  .res .mark {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-weight: 700; font-size: 1rem; text-transform: uppercase; letter-spacing: 0.4px;
+    padding: 3px 8px; border-radius: 6px;
+  }
+  .res .mark svg { width: 14px; height: 14px; }
+  .res .by { font-size: 0.9rem; font-weight: 600; color: var(--ink-2); margin-top: 3px; white-space: nowrap; }
+  .w .mark { color: var(--win); background: var(--win-bg); }
+  .l .mark { color: var(--loss); background: var(--loss-bg); }
+  .lv .mark { color: var(--live); background: var(--live-bg); }
+  .up .mark { color: var(--ink-2); background: rgba(199,181,155,0.08); }
+
+  .cta-row { display: flex; gap: 8px; padding: 14px 12px 4px; }
+  .btn {
+    flex: 1; min-height: 48px; border-radius: 12px; display: grid; place-items: center;
+    font-family: var(--label); font-weight: 700; font-size: 1rem; text-transform: uppercase; letter-spacing: 0.6px;
+    border: 1px solid var(--stitch); color: var(--ink); background: var(--leather-2);
+  }
+  .btn.gold { color: #2a1706; border: 0; background: linear-gradient(160deg, var(--gold-hi), var(--gold) 55%, var(--gold-lo)); }
+
+  /* between weeks */
+  .race .row { grid-template-columns: 30px 44px 1fr auto; }
+  .rank { font-family: var(--display); font-size: 1.3rem; color: var(--gold); text-align: center; }
+  .rec { font-family: var(--label); font-weight: 700; font-size: 1.15rem; text-align: right; }
+  .rec small { display: block; font-size: 0.85rem; font-weight: 600; color: var(--ink-3); }
+  .champ {
+    display: flex; align-items: center; gap: 14px; margin: 0 0 4px;
+    padding: 14px; border-radius: 14px; border: 1px solid rgba(224,172,62,0.5);
+    background: linear-gradient(160deg, rgba(224,172,62,0.16), rgba(224,172,62,0.04));
+  }
+  .champ .medal { width: 64px; height: 64px; box-shadow: 0 0 0 3px var(--gold); }
+  .champ .t { font-family: var(--display); font-size: 1.4rem; text-transform: uppercase; letter-spacing: 0.5px; line-height: 1.05; }
+  .champ .s { font-family: var(--label); font-weight: 600; font-size: 1rem; color: var(--ink-2); }
+
+  .legend { margin-top: 48px; color: var(--ink-2); font-size: 0.95rem; line-height: 1.55; max-width: 80ch; }
+  .legend h2 { font-family: var(--display); font-weight: 400; font-size: 1.3rem; text-transform: uppercase; color: var(--ink); margin: 22px 0 6px; }
+  .legend ul { padding-left: 1.2rem; }
+</style>
+</head>
+<body>
+<div class="board">
+  <h1>Weekly, in the Hall of Fame direction</h1>
+  <p>The belt the league fights over becomes the page's material: leather ground, a gold week plate, and every pick carried by the player's face. Picks and records are the real Week&nbsp;13 and 2026 data. The live screen's game clocks and margins are illustrative.</p>
+
+  <div class="frames">
+
+  <!-- ================= LIVE ================= -->
+  <div class="frame-wrap">
+    <div class="frame-cap">1 · Saturday, games on</div>
+    <div class="frame-note">The question "am I covering?" is answered in the first screen, by face.</div>
+    <div class="phone">
+      <div class="topbar"><img src="../../logo.PNG" alt=""><span class="wordmark">BBBCWSCLP</span></div>
+      <nav class="tabs"><a class="on">Weekly</a><a>Standings</a><a>Season</a><a>Hall of Fame</a><a>Scores</a></nav>
+
+      <div class="belt"><div class="strap l"></div>
+        <div class="plate"><div class="wk">WEEK 13</div><div class="tally"><b>2</b> W · <b>1</b> L · <b>4</b> live</div></div>
+      <div class="strap r"></div></div>
+      <div class="status-line"><span class="pill live">● 4 live</span><span class="pill">1 to kick</span></div>
+      <div class="updated">Updated 8s ago</div>
+
+      <section class="sec">
+        <div class="sec-head"><h2>Parlay</h2><span>Alive · 1 hit, 3 live, 1 to go</span></div>
+        <div class="rows">
+          <div class="row w"><div class="medal">SM</div>
+            <div class="who"><div class="n">SM <small>Stewart</small></div><div class="sel"><img src="https://a.espncdn.com/i/teamlogos/ncaa/500/252.png" alt=""><span>BYU −16.5</span></div></div>
+            <div class="res"><div class="mark"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 8.5l3.2 3L13 4.5"/></svg>Hit</div><div class="by">by 15.5</div></div></div>
+          <div class="row lv"><div class="medal belt-holder"><img src="https://gutmpjminpqhtwtilbzx.supabase.co/storage/v1/object/public/logos/DT.JPG" alt=""></div>
+            <div class="who"><div class="n">DT <small>D. Turner</small></div><div class="sel"><img src="https://a.espncdn.com/i/teamlogos/ncaa/500/55.png" alt=""><span>Jax State +2.5</span></div></div>
+            <div class="res"><div class="mark">Q3 · 9:12</div><div class="by">Covering by 6.5</div></div></div>
+          <div class="row lv"><div class="medal"><img src="https://gutmpjminpqhtwtilbzx.supabase.co/storage/v1/object/public/logos/AH.png" alt=""></div>
+            <div class="who"><div class="n">AH <small>Harler</small></div><div class="sel"><img src="https://a.espncdn.com/i/teamlogos/ncaa/500/26.png" alt=""><span>UCLA +4.5</span></div></div>
+            <div class="res"><div class="mark">Q2 · 1:40</div><div class="by">Short by 2.5</div></div></div>
+          <div class="row lv"><div class="medal">P</div>
+            <div class="who"><div class="n">P <small>Pickle</small></div><div class="sel"><img src="https://a.espncdn.com/i/teamlogos/ncaa/500/135.png" alt=""><span>Minnesota +9.5</span></div></div>
+            <div class="res"><div class="mark">Half</div><div class="by">Covering by 2.5</div></div></div>
+          <div class="row up"><div class="medal">TB</div>
+            <div class="who"><div class="n">TB <small>UT Blake</small></div><div class="sel"><img src="https://a.espncdn.com/i/teamlogos/ncaa/500/21.png" alt=""><span>SDSU +3.5</span></div></div>
+            <div class="res"><div class="mark">7:30 PM</div><div class="by">Not started</div></div></div>
+        </div>
+      </section>
+
+      <section class="sec">
+        <div class="sec-head"><h2>Others</h2><span>1–1, 1 live</span></div>
+        <div class="rows">
+          <div class="row w"><div class="medal">DS</div>
+            <div class="who"><div class="n">DS <small>Sims</small></div><div class="sel"><img src="https://a.espncdn.com/i/teamlogos/ncaa/500/2117.png" alt=""><span>Central Michigan −2.5</span></div></div>
+            <div class="res"><div class="mark"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 8.5l3.2 3L13 4.5"/></svg>Win</div><div class="by">by 4.5</div></div></div>
+          <div class="row l"><div class="medal">TD</div>
+            <div class="who"><div class="n">TD <small>UT Dylan</small></div><div class="sel"><img src="https://a.espncdn.com/i/teamlogos/ncaa/500/130.png" alt=""><span>Michigan TT o13.5</span></div></div>
+            <div class="res"><div class="mark"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 4l8 8M12 4l-8 8"/></svg>Loss</div><div class="by">by 13.5</div></div></div>
+          <div class="row lv"><div class="medal"><img src="https://gutmpjminpqhtwtilbzx.supabase.co/storage/v1/object/public/logos/Caleb.jpg" alt=""></div>
+            <div class="who"><div class="n">CK <small>Caleb</small></div><div class="sel"><img src="https://a.espncdn.com/i/teamlogos/ncaa/500/238.png" alt=""><span>Vanderbilt TT u14.5</span></div></div>
+            <div class="res"><div class="mark">Q4 · 3:05</div><div class="by">Under by 4.5</div></div></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ================= FINAL ================= -->
+  <div class="frame-wrap">
+    <div class="frame-cap">2 · Week final</div>
+    <div class="frame-note">Real Week 13 results. Winners keep full colour; losers go grey. Copy for Text is the closing action.</div>
+    <div class="phone">
+      <div class="topbar"><img src="../../logo.PNG" alt=""><span class="wordmark">BBBCWSCLP</span></div>
+      <nav class="tabs"><a class="on">Weekly</a><a>Standings</a><a>Season</a><a>Hall of Fame</a><a>Scores</a></nav>
+
+      <div class="belt"><div class="strap l"></div>
+        <div class="plate"><div class="wk">WEEK 13</div><div class="tally"><b>4</b> W · <b>5</b> L · Final</div></div>
+      <div class="strap r"></div></div>
+      <div class="status-line"><span class="pill l">Parlay busted · 2 of 5</span><span class="pill w">Others 2–2</span></div>
+
+      <section class="sec">
+        <div class="sec-head"><h2>Parlay</h2><span>2–3</span></div>
+        <div class="rows">
+          <div class="row w"><div class="medal">SM</div>
+            <div class="who"><div class="n">SM <small>Stewart</small></div><div class="sel"><img src="https://a.espncdn.com/i/teamlogos/ncaa/500/252.png" alt=""><span>BYU −16.5</span></div></div>
+            <div class="res"><div class="mark"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 8.5l3.2 3L13 4.5"/></svg>Win</div><div class="by">by 15.5</div></div></div>
+          <div class="row w"><div class="medal belt-holder"><img src="https://gutmpjminpqhtwtilbzx.supabase.co/storage/v1/object/public/logos/DT.JPG" alt=""></div>
+            <div class="who"><div class="n">DT <small>D. Turner</small></div><div class="sel"><img src="https://a.espncdn.com/i/teamlogos/ncaa/500/55.png" alt=""><span>Jax State +2.5</span></div></div>
+            <div class="res"><div class="mark"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 8.5l3.2 3L13 4.5"/></svg>Win</div><div class="by">by 16.5</div></div></div>
+          <div class="row l"><div class="medal">TB</div>
+            <div class="who"><div class="n">TB <small>UT Blake</small></div><div class="sel"><img src="https://a.espncdn.com/i/teamlogos/ncaa/500/21.png" alt=""><span>SDSU +3.5</span></div></div>
+            <div class="res"><div class="mark"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 4l8 8M12 4l-8 8"/></svg>Loss</div><div class="by">by 2.5</div></div></div>
+          <div class="row l"><div class="medal">P</div>
+            <div class="who"><div class="n">P <small>Pickle</small></div><div class="sel"><img src="https://a.espncdn.com/i/teamlogos/ncaa/500/135.png" alt=""><span>Minnesota +9.5</span></div></div>
+            <div class="res"><div class="mark"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 4l8 8M12 4l-8 8"/></svg>Loss</div><div class="by">by 13.5</div></div></div>
+          <div class="row l"><div class="medal"><img src="https://gutmpjminpqhtwtilbzx.supabase.co/storage/v1/object/public/logos/AH.png" alt=""></div>
+            <div class="who"><div class="n">AH <small>Harler</small></div><div class="sel"><img src="https://a.espncdn.com/i/teamlogos/ncaa/500/26.png" alt=""><span>UCLA +4.5</span></div></div>
+            <div class="res"><div class="mark"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 4l8 8M12 4l-8 8"/></svg>Loss</div><div class="by">by 30.5</div></div></div>
+        </div>
+      </section>
+
+      <section class="sec">
+        <div class="sec-head"><h2>Others</h2><span>2–2</span></div>
+        <div class="rows">
+          <div class="row w"><div class="medal">DS</div>
+            <div class="who"><div class="n">DS <small>Sims</small></div><div class="sel"><img src="https://a.espncdn.com/i/teamlogos/ncaa/500/2117.png" alt=""><span>Central Michigan −2.5</span></div></div>
+            <div class="res"><div class="mark"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 8.5l3.2 3L13 4.5"/></svg>Win</div><div class="by">by 4.5</div></div></div>
+          <div class="row w"><div class="medal"><img src="https://gutmpjminpqhtwtilbzx.supabase.co/storage/v1/object/public/logos/Caleb.jpg" alt=""></div>
+            <div class="who"><div class="n">CK <small>Caleb</small></div><div class="sel"><img src="https://a.espncdn.com/i/teamlogos/ncaa/500/238.png" alt=""><span>Vanderbilt TT u14.5</span></div></div>
+            <div class="res"><div class="mark"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 8.5l3.2 3L13 4.5"/></svg>Win</div><div class="by">by 2.5</div></div></div>
+          <div class="row l"><div class="medal">WS</div>
+            <div class="who"><div class="n">WS <small>Wes</small></div><div class="sel"><img src="https://a.espncdn.com/i/teamlogos/ncaa/500/2579.png" alt=""><span>S. Carolina / Clemson o41.5</span></div></div>
+            <div class="res"><div class="mark"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 4l8 8M12 4l-8 8"/></svg>Loss</div><div class="by">by 3.5</div></div></div>
+          <div class="row l"><div class="medal">TD</div>
+            <div class="who"><div class="n">TD <small>UT Dylan</small></div><div class="sel"><img src="https://a.espncdn.com/i/teamlogos/ncaa/500/130.png" alt=""><span>Michigan TT o13.5</span></div></div>
+            <div class="res"><div class="mark"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 4l8 8M12 4l-8 8"/></svg>Loss</div><div class="by">by 13.5</div></div></div>
+        </div>
+      </section>
+      <div class="cta-row"><div class="btn gold">Copy Week 14 for text</div></div>
+    </div>
+  </div>
+
+  <!-- ================= BETWEEN WEEKS ================= -->
+  <div class="frame-wrap">
+    <div class="frame-cap">3 · Between weeks</div>
+    <div class="frame-note">Replaces "No open weeks currently active." Real 2026 records and the 2025 champion.</div>
+    <div class="phone">
+      <div class="topbar"><img src="../../logo.PNG" alt=""><span class="wordmark">BBBCWSCLP</span></div>
+      <nav class="tabs"><a class="on">Weekly</a><a>Standings</a><a>Season</a><a>Hall of Fame</a><a>Scores</a></nav>
+
+      <div class="belt"><div class="strap l"></div>
+        <div class="plate small"><div class="wk">WEEK 14</div><div class="tally">Not open yet</div></div>
+      <div class="strap r"></div></div>
+      <div class="status-line"><span class="pill">Last week · 4–5</span><span class="pill l">Parlay busted</span></div>
+
+      <section class="sec">
+        <div class="sec-head"><h2>Belt race</h2><span>2026 · after Week 13</span></div>
+        <div class="rows race">
+          <div class="row"><div class="rank">1</div><div class="medal">WS</div><div class="who"><div class="n">WS <small>Wes</small></div></div><div class="rec">9–5<small>64%</small></div></div>
+          <div class="row"><div class="rank">1</div><div class="medal"><img src="https://gutmpjminpqhtwtilbzx.supabase.co/storage/v1/object/public/logos/Caleb.jpg" alt=""></div><div class="who"><div class="n">CK <small>Caleb</small></div></div><div class="rec">9–5<small>64%</small></div></div>
+          <div class="row"><div class="rank">3</div><div class="medal belt-holder"><img src="https://gutmpjminpqhtwtilbzx.supabase.co/storage/v1/object/public/logos/DT.JPG" alt=""></div><div class="who"><div class="n">DT <small>D. Turner</small></div></div><div class="rec">8–6<small>57%</small></div></div>
+          <div class="row"><div class="rank">3</div><div class="medal">TD</div><div class="who"><div class="n">TD <small>UT Dylan</small></div></div><div class="rec">8–6<small>57%</small></div></div>
+        </div>
+      </section>
+
+      <section class="sec">
+        <div class="sec-head"><h2>Belt holder</h2><span>Defending</span></div>
+        <div class="champ"><div class="medal"><img src="https://gutmpjminpqhtwtilbzx.supabase.co/storage/v1/object/public/logos/DT.JPG" alt=""></div>
+          <div><div class="t">Dylan Turner</div><div class="s">DT · 2025 champion · 3rd this season</div></div></div>
+      </section>
+
+      <div class="cta-row"><div class="btn">Week 13 recap</div><div class="btn">Full standings</div></div>
+    </div>
+  </div>
+
+  </div>
+
+  <div class="legend">
+    <h2>What changed from today's Weekly</h2>
+    <ul>
+      <li>The giant logo, label and "BBBCWSCLP" heading shrink to a slim bar; the week plate is the first big thing on screen.</li>
+      <li>One list of picks, each with the player's face, instead of chips plus game cards. Win and loss carry a tick or cross, not colour alone.</li>
+      <li>Margins are written out: "Covering by 6.5", "Short by 2.5".</li>
+      <li>"Updated 8s ago" shows the scores are fresh.</li>
+      <li>Between weeks, the page shows last week, the belt race and the belt holder instead of a dead end.</li>
+      <li>Nav tabs are 44px tall. The grid background, mono labels and small amber labels above headings are gone.</li>
+    </ul>
+    <h2>Not shown yet</h2>
+    <ul>
+      <li>The weekly video and the Courtside/Gambly buttons would sit below the picks.</li>
+      <li>Players without a photo (SM, TD, DS, WS, P, TB) show initials. Adding photos makes this direction land much harder.</li>
+    </ul>
+  </div>
+</div>
+</body>
+</html>
