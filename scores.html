@@ -96,9 +96,12 @@
       text-decoration: none;
       transition: all 0.2s ease;
       background-color: transparent;
-      border: 1px solid var(--border);
-      border-bottom: 2px solid var(--border);
+      border: 1px solid #34474f;
+      border-bottom: 2px solid #34474f;
       padding: 0.4rem 0.75rem;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
       border-radius: 4px 4px 0 0;
       font-weight: 600;
       font-size: 0.85rem;
@@ -195,8 +198,7 @@
     .compact-card {
       background-color: var(--card-inner);
       border: 1px solid var(--border);
-      border-left: 3px solid var(--border);
-      border-radius: 4px;
+      border-radius: 6px;
       padding: 0.85rem 1rem;
       display: flex;
       justify-content: space-between;
@@ -204,7 +206,7 @@
       gap: 1rem;
     }
     .compact-card:has(.compact-status.live) {
-      border-left-color: var(--success);
+      border-color: rgba(52, 214, 122, 0.45);
     }
 
     .compact-left {
@@ -224,7 +226,7 @@
 
     .compact-status {
       font-family: var(--font-mono);
-      font-size: 0.66rem;
+      font-size: 0.75rem;
       font-weight: 700;
       color: var(--text-muted);
       text-transform: uppercase;
@@ -266,13 +268,13 @@
     .situation-text {
       color: var(--accent);
       font-weight: 700;
-      font-size: 0.68rem;
+      font-size: 0.75rem;
       font-family: var(--font-mono);
     }
 
     .broadcast-text {
       font-family: var(--font-mono);
-      font-size: 0.68rem;
+      font-size: 0.75rem;
       color: var(--text-muted);
     }
 
@@ -315,7 +317,7 @@
     }
     .compact-team-rank {
       font-family: var(--font-mono);
-      font-size: 0.65rem;
+      font-size: 0.72rem;
       color: var(--text-muted);
       font-weight: 700;
     }
@@ -338,13 +340,20 @@
       gap: 0.75rem;
       margin-top: 0.15rem;
       font-family: var(--font-mono);
-      font-size: 0.68rem;
+      font-size: 0.75rem;
       color: var(--text-muted);
       font-weight: 700;
     }
 
     .loading-msg, .error-msg { color: var(--text-muted); padding: 2rem; font-size: 0.95rem; }
     .error-msg { color: var(--danger); }
+
+    @media (max-width: 480px) {
+      body { padding-top: 1.25rem; }
+      header img { max-height: 60px; margin-bottom: 0.5rem; }
+      h1.main-title { font-size: 2.4rem; margin-bottom: 1rem; }
+      nav { margin-bottom: 1.5rem; }
+    }
   </style>
 </head>
 <body>
@@ -352,7 +361,6 @@
   <div class="container">
     <header>
       <img src="logo.PNG" alt="BBBC Logo" onerror="this.style.display='none'">
-      <div class="eyebrow">Live Scoreboard</div>
       <h1 class="main-title">Scores</h1>
     </header>
 

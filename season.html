@@ -97,9 +97,12 @@
       text-decoration: none;
       transition: all 0.2s ease;
       background-color: transparent;
-      border: 1px solid var(--border);
-      border-bottom: 2px solid var(--border);
+      border: 1px solid #34474f;
+      border-bottom: 2px solid #34474f;
       padding: 0.4rem 0.75rem;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
       border-radius: 4px 4px 0 0;
       font-weight: 600;
       font-size: 0.85rem;
@@ -152,7 +155,7 @@
     }
     .stat-card .stat-label {
       font-family: var(--font-mono);
-      font-size: 0.62rem;
+      font-size: 0.75rem;
       color: var(--text-muted);
       text-transform: uppercase;
       letter-spacing: 0.5px;
@@ -241,7 +244,6 @@
     .week-history-card {
       background-color: var(--card-bg);
       border: 1px solid var(--border);
-      border-left: 3px solid var(--border);
       border-radius: 8px;
       margin-bottom: 1rem;
       text-align: center;
@@ -249,8 +251,8 @@
       box-shadow: 0 4px 12px -4px rgba(0,0,0,0.4);
       overflow: hidden;
     }
-    .week-history-card.week-card-win { border-left-color: var(--success); }
-    .week-history-card.week-card-loss { border-left-color: var(--danger); }
+    .week-history-card.week-card-win { border-color: rgba(52, 214, 122, 0.4); }
+    .week-history-card.week-card-loss { border-color: rgba(255, 107, 107, 0.4); }
     .week-history-card.collapsed-week { display: none; }
 
     /* Full-bleed header bar, matching the Overall Leaderboard card style */
@@ -285,7 +287,7 @@
 
     .week-summary-badge {
       font-family: var(--font-mono);
-      font-size: 0.68rem;
+      font-size: 0.78rem;
       font-weight: 700;
       letter-spacing: 0.4px;
       padding: 0.15rem 0.5rem;
@@ -378,6 +380,23 @@
       0% { background-position: 200% 0; }
       100% { background-position: -200% 0; }
     }
+
+    @media (max-width: 480px) {
+      body { padding-top: 1.25rem; }
+      header img { max-height: 60px; margin-bottom: 0.5rem; }
+      h1.main-title { font-size: 2.4rem; margin-bottom: 1rem; }
+      nav { margin-bottom: 1.5rem; }
+    }
+
+    /* Win / loss / push marks, so results don't rely on colour alone */
+    .res-W::before, .res-L::before, .res-D::before {
+      content: ''; width: 0.8em; height: 0.8em; margin-right: 0.35em; flex-shrink: 0;
+      background: currentColor;
+      -webkit-mask: var(--res-icon) center / contain no-repeat; mask: var(--res-icon) center / contain no-repeat;
+    }
+    .res-W { --res-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.5 8.5l3.5 3.5L13.5 4' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+    .res-L { --res-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 4l8 8M12 4l-8 8' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E"); }
+    .res-D { --res-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8h9' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E"); }
   </style>
 </head>
 <body>
@@ -385,7 +404,6 @@
   <div class="container">
     <header>
       <img src="logo.PNG" alt="BBBC Logo" onerror="this.style.display='none'">
-      <div class="eyebrow">Season History</div>
       <h1 class="main-title">Performance</h1>
     </header>
 

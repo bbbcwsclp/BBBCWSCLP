@@ -96,9 +96,12 @@
       text-decoration: none;
       transition: all 0.2s ease;
       background-color: transparent;
-      border: 1px solid var(--border);
-      border-bottom: 2px solid var(--border);
+      border: 1px solid #34474f;
+      border-bottom: 2px solid #34474f;
       padding: 0.4rem 0.75rem;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
       border-radius: 4px 4px 0 0;
       font-weight: 600;
       font-size: 0.85rem;
@@ -265,8 +268,7 @@
     .compact-card {
       background-color: var(--card-inner);
       border: 1px solid var(--border);
-      border-left: 3px solid var(--border);
-      border-radius: 4px;
+      border-radius: 6px;
       padding: 0.65rem 0.85rem;
       display: flex;
       justify-content: space-between;
@@ -274,18 +276,26 @@
       gap: 0.85rem;
     }
     .compact-card:has(.compact-status.live) {
-      border-left-color: var(--success);
+      border-color: rgba(52, 214, 122, 0.45);
     }
     .compact-card.card-win {
       border-color: rgba(52, 214, 122, 0.45);
-      border-left-color: var(--success);
       background: linear-gradient(135deg, rgba(52, 214, 122, 0.09), var(--card-inner) 55%);
     }
     .compact-card.card-loss {
       border-color: rgba(255, 107, 107, 0.45);
-      border-left-color: var(--danger);
       background: linear-gradient(135deg, rgba(255, 107, 107, 0.09), var(--card-inner) 55%);
     }
+
+    .compact-card.card-win .compact-pick-info, .compact-card.card-loss .compact-pick-info { display: flex; align-items: baseline; }
+    .compact-card.card-win .compact-pick-info { --res-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.5 8.5l3.5 3.5L13.5 4' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+    .compact-card.card-loss .compact-pick-info { --res-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 4l8 8M12 4l-8 8' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E"); }
+    .compact-card.card-win .compact-pick-info::before, .compact-card.card-loss .compact-pick-info::before {
+      content: ''; width: 0.75em; height: 0.75em; margin-right: 0.4em; flex-shrink: 0; align-self: center;
+      -webkit-mask: var(--res-icon) center / contain no-repeat; mask: var(--res-icon) center / contain no-repeat;
+    }
+    .compact-card.card-win .compact-pick-info::before { background: var(--success); }
+    .compact-card.card-loss .compact-pick-info::before { background: var(--danger); }
 
     .compact-left {
       display: flex;
@@ -319,7 +329,7 @@
 
     .compact-status {
       font-family: var(--font-mono);
-      font-size: 0.66rem;
+      font-size: 0.75rem;
       font-weight: 700;
       color: var(--text-muted);
       text-transform: uppercase;
@@ -351,7 +361,7 @@
     /* Margin Badges for Live/Final Spreads & Totals */
     .margin-badge {
       font-family: var(--font-mono);
-      font-size: 0.68rem;
+      font-size: 0.78rem;
       font-weight: 700;
       padding: 0.15rem 0.45rem;
       border-radius: 3px;
@@ -509,10 +519,11 @@
       padding: 0.4rem 0.75rem;
       border-radius: 4px;
       font-family: var(--font-label);
-      font-size: 0.78rem;
+      font-size: 0.9rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.4px;
+      min-height: 36px;
       cursor: pointer;
       transition: background-color 0.2s;
     }
@@ -538,7 +549,7 @@
     /* Progress Pills (used by the sticky bar) */
     .progress-pill {
       font-family: var(--font-mono);
-      font-size: 0.68rem;
+      font-size: 0.75rem;
       font-weight: 700;
       letter-spacing: 0.4px;
       text-transform: uppercase;
@@ -573,7 +584,7 @@
     .sticky-bar-title {
       font-family: var(--font-label);
       font-weight: 700;
-      font-size: 0.85rem;
+      font-size: 1rem;
       color: var(--text);
       white-space: nowrap;
       overflow: hidden;
@@ -584,6 +595,23 @@
       gap: 0.35rem;
       flex-shrink: 0;
     }
+
+    @media (max-width: 480px) {
+      body { padding-top: 1.25rem; }
+      header img { max-height: 60px; margin-bottom: 0.5rem; }
+      h1.main-title { font-size: 2.4rem; margin-bottom: 1rem; }
+      nav { margin-bottom: 1.5rem; }
+    }
+
+    /* Win / loss / push marks, so results don't rely on colour alone */
+    .res-W::before, .res-L::before, .res-D::before {
+      content: ''; width: 0.8em; height: 0.8em; margin-right: 0.35em; flex-shrink: 0;
+      background: currentColor;
+      -webkit-mask: var(--res-icon) center / contain no-repeat; mask: var(--res-icon) center / contain no-repeat;
+    }
+    .res-W { --res-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.5 8.5l3.5 3.5L13.5 4' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+    .res-L { --res-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 4l8 8M12 4l-8 8' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E"); }
+    .res-D { --res-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8h9' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E"); }
   </style>
 </head>
 <body>
@@ -591,7 +619,6 @@
   <div class="container">
     <header>
       <img src="logo.PNG" alt="BBBC Logo" onerror="this.style.display='none'">
-      <div class="eyebrow">Week Results</div>
       <h1 class="main-title">BBBCWSCLP</h1>
     </header>
 
@@ -1230,7 +1257,7 @@
 
       if (otherPicks.length > 0) {
         const dividerClass = parlayPicks.length > 0 ? 'category-title-divider' : '';
-        html += `<div class="category-title ${dividerClass}">Others:</div><div class="picks-group">`;
+        html += `<div class="category-title ${dividerClass}">Others</div><div class="picks-group">`;
         otherPicks.forEach(p => {
           const resClass = p.result ? `res-${p.result}` : 'res-pending';
           html += `<div class="pick-item ${resClass}">${p.players?.initials || '??'}: ${p.selection}</div>`;

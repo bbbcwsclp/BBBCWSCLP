@@ -95,9 +95,12 @@
       text-decoration: none;
       transition: all 0.2s ease;
       background-color: transparent;
-      border: 1px solid var(--border);
-      border-bottom: 2px solid var(--border);
+      border: 1px solid #34474f;
+      border-bottom: 2px solid #34474f;
       padding: 0.4rem 0.75rem;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
       border-radius: 4px 4px 0 0;
       font-weight: 600;
       font-size: 0.85rem;
@@ -220,7 +223,7 @@
       font-family: var(--font-mono);
       color: var(--text-muted);
       font-weight: 700;
-      font-size: 0.68rem;
+      font-size: 0.75rem;
       text-transform: uppercase;
       letter-spacing: 0.5px;
     }
@@ -307,7 +310,6 @@
 
     summary.week-section-banner {
       background: var(--card-inner);
-      border-left: 3px solid var(--accent);
       padding: 0.75rem 1rem;
       font-family: var(--font-label);
       font-weight: 700;
@@ -389,13 +391,13 @@
     .sticky-action-bar button {
       max-width: 300px;
     }
+    ::placeholder { color: #8a989e; }
   </style>
 </head>
 <body>
 
   <div class="container">
     <header>
-      <div class="eyebrow">Admin Console</div>
       <h1>BBBC Admin Panel</h1>
       <p>Manage Weeks, Picks, and Results</p>
     </header>
@@ -476,7 +478,7 @@
       <div class="form-group">
         <label for="bulk-picks-input">Bulk Add Picks (one per line, added to Week <span id="bulk-week-label">–</span> from Step 1)</label>
         <textarea id="bulk-picks-input" rows="5" placeholder="WS: Alabama -7.5&#10;AH: Florida State TT o47.5&#10;DS: Michigan -90" style="width: 100%; padding: 0.7rem 0.85rem; background: var(--card-inner); border: 1px solid var(--border); border-radius: 6px; color: var(--text); font-family: var(--font-mono); font-size: 0.85rem; resize: vertical;"></textarea>
-        <p style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-muted); margin-top: 0.4rem;">
+        <p style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-muted); margin-top: 0.4rem;">
           Format: "INITIALS: selection" per line. Stray "Week N" header lines are ignored automatically. A player with no pick yet this week gets added; a player who already has a pick with the same text is skipped; a player who already has a pick with different text gets updated to the new selection.
         </p>
         <button type="button" id="bulk-add-btn" class="btn-batch" style="margin-top: 0.75rem;" onclick="bulkAddPicks()">📋 Bulk Add Picks</button>
@@ -494,7 +496,7 @@
         </div>
         <button type="button" id="set-parlay-btn" class="btn-gold" onclick="setParlayPickersFromPreviousWeek()">🎯 Set Parlay Pickers from Previous Week</button>
       </div>
-      <p style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-muted); margin-bottom: 1.1rem; text-align: center;">
+      <p style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-muted); margin-bottom: 1.1rem; text-align: center;">
         Ranks the week selected above (Week N) using Week N-1's graded picks: wins first, then draws, then losses — each ranked by margin of cover — down to 5 players.
       </p>
       <input type="text" class="filter-input" placeholder="🔍 Filter active picks by player or team..." oninput="filterPicksTable('active', this.value)">
