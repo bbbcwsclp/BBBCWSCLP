@@ -105,9 +105,12 @@
       text-decoration: none;
       transition: all 0.2s ease;
       background-color: transparent;
-      border: 1px solid var(--border);
-      border-bottom: 2px solid var(--border);
+      border: 1px solid #34474f;
+      border-bottom: 2px solid #34474f;
       padding: 0.4rem 0.75rem;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
       border-radius: 4px 4px 0 0;
       font-weight: 600;
       font-size: 0.85rem;
@@ -173,7 +176,7 @@
       font-family: var(--font-mono);
       color: var(--text-muted);
       font-weight: 700;
-      font-size: 0.7rem;
+      font-size: 0.75rem;
       text-transform: uppercase;
       letter-spacing: 0.5px;
     }
@@ -298,9 +301,57 @@
       font-size: 0.85rem;
       color: var(--card-bg);
     }
-    .podium-base-1 { height: 74px; background: linear-gradient(180deg, #ffd54f, var(--accent)); box-shadow: 0 0 16px rgba(255, 176, 32, 0.3); }
+    .podium-base-1 { height: 74px; background: linear-gradient(180deg, #ffd54f, var(--accent)); box-shadow: 0 6px 14px -4px rgba(0, 0, 0, 0.5); }
     .podium-base-2 { height: 52px; background: linear-gradient(180deg, #e2e8f0, #b6c0c9); }
     .podium-base-3 { height: 38px; background: linear-gradient(180deg, #e3a76f, #b97a45); }
+
+    @media (max-width: 480px) {
+      body { padding-top: 1.25rem; }
+      header img { max-height: 60px; margin-bottom: 0.5rem; }
+      h1.main-title { font-size: 2.4rem; margin-bottom: 1rem; }
+      nav { margin-bottom: 1.5rem; }
+    }
+
+    /* Podium faces */
+    .podium-faces { display: flex; justify-content: center; margin-bottom: 0.45rem; }
+    .podium-face {
+      width: 58px; height: 58px; border-radius: 50%; object-fit: cover; flex-shrink: 0;
+      display: grid; place-items: center; background: var(--card-inner);
+      font-family: var(--font-display); font-size: 1.15rem; color: var(--text);
+      border: 2px solid var(--border);
+    }
+    .podium-faces .podium-face + .podium-face { margin-left: -14px; }
+    .podium-spot-1 .podium-face { width: 76px; height: 76px; font-size: 1.5rem; border-color: var(--accent); }
+    .podium-spot-2 .podium-face { border-color: #cbd5e1; }
+    .podium-spot-3 .podium-face { border-color: #d98757; }
+    .podium-record { font-size: 0.85rem; }
+    .podium-pct { font-size: 0.9rem; }
+    .podium-base { font-size: 0.9rem; }
+    #podium-container { margin-bottom: 1.25rem; }
+    .podium-empty .podium-base { background: transparent; border: 1px dashed #34474f; border-bottom: none; color: var(--text-muted); }
+
+    /* Rank numbers */
+    td.rank-1, td.rank-2, td.rank-3 { font-family: var(--font-display); font-size: 1.2rem; font-weight: 400; }
+    td.rank-1 { color: var(--accent); }
+    td.rank-2 { color: #cbd5e1; }
+    td.rank-3 { color: #d98757; }
+
+    /* Games back + form guide */
+    td.col-gb { font-family: var(--font-mono); color: var(--text-muted); }
+    .form { display: inline-flex; gap: 3px; }
+    .form-box {
+      width: 18px; height: 18px; border-radius: 3px; display: grid; place-items: center;
+      font-family: var(--font-mono); font-size: 0.75rem; font-weight: 700; line-height: 1;
+    }
+    .form-W { color: var(--success); background: rgba(52, 214, 122, 0.14); border: 1px solid rgba(52, 214, 122, 0.4); }
+    .form-L { color: var(--danger); background: rgba(255, 107, 107, 0.12); border: 1px solid rgba(255, 107, 107, 0.4); }
+    .form-D { color: var(--warning); background: rgba(79, 184, 255, 0.12); border: 1px solid rgba(79, 184, 255, 0.4); }
+    @media (max-width: 480px) {
+      th, td { padding: 0.75rem 0.3rem; }
+      .col-gb { display: none; }
+      .form { gap: 2px; }
+      .form-box { width: 17px; height: 19px; font-size: 0.72rem; }
+    }
   </style>
 </head>
 <body>
@@ -308,8 +359,7 @@
   <div class="container">
     <header>
       <img src="logo.PNG" alt="BBBC Logo" onerror="this.style.display='none'">
-      <div class="eyebrow">All-Time Standings</div>
-      <h1 class="main-title">Leaderboard</h1>
+      <h1 class="main-title">Standings</h1>
     </header>
 
     <nav>
@@ -323,15 +373,17 @@
     <div id="podium-container"></div>
 
     <div class="card">
-      <h2>Overall Leaderboard</h2>
+      <h2>Leaderboard</h2>
       <div class="table-container" style="overflow-x: auto;">
         <table>
           <thead>
             <tr>
               <th>Rank</th>
               <th>Player</th>
-              <th>(W-L-D)</th>
+              <th>W-L-D</th>
               <th>Win %</th>
+              <th class="col-gb">GB</th>
+              <th>Last 5</th>
             </tr>
           </thead>
           <tbody id="standings-tbody">
@@ -356,6 +408,10 @@
     // on totalPoints, wins, AND winPct share the same rank/medal instead of
     // one arbitrarily outranking the other. Shared by both the podium and
     // the full table so they never disagree on who's "1st."
+    function esc(v) {
+      return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
     function buildRankedEntries(leaderboard) {
       let currentRank = 0;
       let previous = null;
@@ -370,20 +426,17 @@
         const rank = currentRank;
         previous = p;
 
-        let rankDisplay = `#${rank}`;
+        let rankDisplay = `${rank}`;
         let rankClass = '';
         let nameClass = '';
 
         if (rank === 1) {
-          rankDisplay = '🥇';
           rankClass = 'rank-1';
           nameClass = 'name-rank-1';
         } else if (rank === 2) {
-          rankDisplay = '🥈';
           rankClass = 'rank-2';
           nameClass = 'name-rank-2';
         } else if (rank === 3) {
-          rankDisplay = '🥉';
           rankClass = 'rank-3';
           nameClass = 'name-rank-3';
         }
@@ -425,11 +478,13 @@
         return;
       }
 
-      const medals = { 1: '🥇', 2: '🥈', 3: '🥉' };
 
       const renderSpot = (rank) => {
         const group = byRank[rank];
-        if (!group || group.length === 0) return '';
+        if (!group || group.length === 0) {
+          // A tie above leaves this step empty; keep it so first stays centred.
+          return `<div class="podium-spot podium-spot-${rank} podium-empty"><div class="podium-base podium-base-${rank}">${rank === 2 ? '2ND' : '3RD'}</div></div>`;
+        }
 
         const names = group.map(p => p.formattedInitials).join(' / ');
         // When tied, stats can differ slightly (e.g. different W-L split
@@ -437,9 +492,13 @@
         // representative rather than trying to merge differing records.
         const rep = group[0];
 
+        const faces = group.slice(0, 2).map(p => p.avatar_url
+          ? `<img class="podium-face" src="${esc(p.avatar_url)}" alt="" onerror="this.outerHTML='<span class=&quot;podium-face&quot;>${esc(p.initials)}</span>'">`
+          : `<span class="podium-face">${esc(p.initials)}</span>`).join('');
+
         return `
           <div class="podium-spot podium-spot-${rank}">
-            <div class="podium-medal">${medals[rank]}</div>
+            <div class="podium-faces">${faces}</div>
             <div class="podium-name">${names}</div>
             <div class="podium-record">${rep.wins}-${rep.losses}-${rep.draws}</div>
             <div class="podium-pct" style="color: ${rep.pctColor};">${(rep.winPct * 100).toFixed(1)}%</div>
@@ -469,7 +528,7 @@
         .select('*');
 
       if (playerErr || pickErr) {
-        tbody.innerHTML = `<tr><td colspan="4" class="msg" style="color: var(--danger);">Error loading standings data.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" class="msg" style="color: var(--danger);">Error loading standings data.</td></tr>`;
         return;
       }
 
@@ -484,14 +543,21 @@
         stats[p.id] = {
           id: p.id,
           initials: p.initials,
+          avatar_url: p.avatar_url,
+          results: [],
           wins: 0,
           losses: 0,
           draws: 0
         };
       });
 
+      const { data: weeksData } = await _supabase.from('weeks').select('id, week_number');
+      const weekNum = {};
+      (weeksData || []).forEach(w => { weekNum[w.id] = w.week_number; });
+
       picks.forEach(p => {
         if (!stats[p.player_id]) return;
+        if (['W', 'L', 'D'].includes(p.result)) stats[p.player_id].results.push({ wk: weekNum[p.week_id] ?? -1, r: p.result });
         if (p.result === 'W') {
           stats[p.player_id].wins += 1;
         } else if (p.result === 'L') {
@@ -525,69 +591,28 @@
       tbody.innerHTML = '';
 
       if (leaderboard.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="4" class="msg">No players registered yet.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" class="msg">No players registered yet.</td></tr>`;
         return;
       }
 
-      // Standard competition ranking (1224-style): players who are fully
-      // tied on totalPoints, wins, AND winPct share the same rank/medal
-      // instead of the earlier one arbitrarily outranking the other.
-      let currentRank = 0;
-      let previous = null;
+      const ranked = buildRankedEntries(leaderboard);
+      renderPodium(ranked);
 
-      leaderboard.forEach((p, index) => {
-        const isTie = previous
-          && p.totalPoints === previous.totalPoints
-          && p.wins === previous.wins
-          && p.winPct === previous.winPct;
-
-        if (!isTie) currentRank = index + 1;
-        const rank = currentRank;
-        previous = p;
-
-        let rankDisplay = `#${rank}`;
-        let rankClass = '';
-        let nameClass = '';
-
-        if (rank === 1) {
-          rankDisplay = '🥇';
-          rankClass = 'rank-1';
-          nameClass = 'name-rank-1';
-        } else if (rank === 2) {
-          rankDisplay = '🥈';
-          rankClass = 'rank-2';
-          nameClass = 'name-rank-2';
-        } else if (rank === 3) {
-          rankDisplay = '🥉';
-          rankClass = 'rank-3';
-          nameClass = 'name-rank-3';
-        }
-
-        // Hidden admin link: only for the player whose initials are EXACTLY
-        // "DS" (case-insensitive). Previously this did a substring search
-        // across every player's initials, so anyone whose initials merely
-        // contained "ds" (e.g. "ADS") would have accidentally picked up a
-        // hidden, invisible link to admin.html. An exact match removes that
-        // risk entirely.
-        let formattedInitials = p.initials;
-        if (p.initials.toUpperCase() === 'DS') {
-          formattedInitials = `<a href="admin.html" style="color: inherit; text-decoration: none;">${p.initials}</a>`;
-        }
-
-        // Dynamic Win % Color Logic (Green if wins > losses, Red if losses > wins, muted default if even)
-        let pctColor = 'var(--text-muted)';
-        if (p.wins > p.losses) {
-          pctColor = 'var(--success)';
-        } else if (p.losses > p.wins) {
-          pctColor = 'var(--danger)';
-        }
+      const leader = ranked[0];
+      ranked.forEach(p => {
+        const gb = ((leader.wins - p.wins) + (p.losses - leader.losses)) / 2;
+        const gbText = gb <= 0 ? '—' : (Number.isInteger(gb) ? `${gb}` : gb.toFixed(1));
+        const last5 = p.results.sort((a, b) => a.wk - b.wk).slice(-5);
+        const form = last5.map(x => `<span class="form-box form-${x.r}" title="Week ${x.wk}: ${x.r === 'W' ? 'win' : x.r === 'L' ? 'loss' : 'push'}">${x.r}</span>`).join('');
 
         const tr = document.createElement('tr');
         tr.innerHTML = `
-          <td class="${rankClass}">${rankDisplay}</td>
-          <td><strong class="${nameClass}">${formattedInitials}</strong></td>
+          <td class="${p.rankClass}">${p.rankDisplay}</td>
+          <td><strong class="${p.nameClass}">${p.formattedInitials}</strong></td>
           <td>${p.wins}-${p.losses}-${p.draws}</td>
-          <td style="color: ${pctColor}; font-weight: 700;">${(p.winPct * 100).toFixed(1)}%</td>
+          <td style="color: ${p.pctColor}; font-weight: 700;">${(p.winPct * 100).toFixed(1)}%</td>
+          <td class="col-gb">${gbText}</td>
+          <td><span class="form">${form}</span></td>
         `;
         tbody.appendChild(tr);
       });

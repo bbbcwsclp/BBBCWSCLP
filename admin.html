@@ -95,9 +95,12 @@
       text-decoration: none;
       transition: all 0.2s ease;
       background-color: transparent;
-      border: 1px solid var(--border);
-      border-bottom: 2px solid var(--border);
+      border: 1px solid #34474f;
+      border-bottom: 2px solid #34474f;
       padding: 0.4rem 0.75rem;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
       border-radius: 4px 4px 0 0;
       font-weight: 600;
       font-size: 0.85rem;
@@ -220,7 +223,7 @@
       font-family: var(--font-mono);
       color: var(--text-muted);
       font-weight: 700;
-      font-size: 0.68rem;
+      font-size: 0.75rem;
       text-transform: uppercase;
       letter-spacing: 0.5px;
     }
@@ -307,7 +310,6 @@
 
     summary.week-section-banner {
       background: var(--card-inner);
-      border-left: 3px solid var(--accent);
       padding: 0.75rem 1rem;
       font-family: var(--font-label);
       font-weight: 700;
@@ -389,14 +391,28 @@
     .sticky-action-bar button {
       max-width: 300px;
     }
+    ::placeholder { color: #8a989e; }
+
+    /* Sign-in gate */
+    body:not(.authed) .card:not(.login-card),
+    body:not(.authed) #sticky-save-bar,
+    body:not(.authed) .signed-in-bar { display: none !important; }
+    body.authed .login-card { display: none; }
+    body.auth-checking .login-card { visibility: hidden; }
+    .login-msg { margin-top: 0.75rem; color: var(--danger); font-family: var(--font-label); font-weight: 600; min-height: 1.2em; }
+    .signed-in-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+      margin: -0.5rem 0 1.25rem; font-family: var(--font-label); color: var(--text-muted); font-size: 0.95rem;
+    }
+    .signed-in-bar strong { color: var(--text); }
+    .btn-signout { width: auto !important; min-height: 36px; padding: 0 0.9rem; background: transparent !important; border: 1px solid var(--border) !important; color: var(--text) !important; }
   </style>
 </head>
 <body>
 
   <div class="container">
     <header>
-      <div class="eyebrow">Admin Console</div>
-      <h1>BBBC Admin Panel</h1>
+      <h1>BBBCWSCLP Admin</h1>
       <p>Manage Weeks, Picks, and Results</p>
     </header>
 
@@ -404,10 +420,31 @@
       <a href="index.html">Weekly</a>
       <a href="standings.html">Standings</a>
       <a href="season.html">Season</a>
+      <a href="halloffame.html">HOF</a>
       <a href="scores.html">Scores</a>
       <a href="admin.html" class="active">Admin</a>
-      <a href="halloffame.html">HOF</a>
     </nav>
+
+    <!-- Sign-in: everything below stays hidden until an admin signs in -->
+    <div class="card login-card">
+      <h2>Sign in</h2>
+      <form id="login-form">
+        <div class="form-group">
+          <label for="login-email">Email</label>
+          <input type="email" id="login-email" autocomplete="username" required>
+        </div>
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" autocomplete="current-password" required>
+        </div>
+        <button type="submit" id="login-btn">Sign in</button>
+        <div id="login-msg" class="login-msg" role="alert"></div>
+      </form>
+    </div>
+    <div class="signed-in-bar">
+      <span>Signed in as <strong id="signed-in-email"></strong></span>
+      <button type="button" class="btn-signout" onclick="signOut()">Sign out</button>
+    </div>
 
     <!-- Create / Manage Week Card -->
     <div class="card">
@@ -476,7 +513,7 @@
       <div class="form-group">
         <label for="bulk-picks-input">Bulk Add Picks (one per line, added to Week <span id="bulk-week-label">–</span> from Step 1)</label>
         <textarea id="bulk-picks-input" rows="5" placeholder="WS: Alabama -7.5&#10;AH: Florida State TT o47.5&#10;DS: Michigan -90" style="width: 100%; padding: 0.7rem 0.85rem; background: var(--card-inner); border: 1px solid var(--border); border-radius: 6px; color: var(--text); font-family: var(--font-mono); font-size: 0.85rem; resize: vertical;"></textarea>
-        <p style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-muted); margin-top: 0.4rem;">
+        <p style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-muted); margin-top: 0.4rem;">
           Format: "INITIALS: selection" per line. Stray "Week N" header lines are ignored automatically. A player with no pick yet this week gets added; a player who already has a pick with the same text is skipped; a player who already has a pick with different text gets updated to the new selection.
         </p>
         <button type="button" id="bulk-add-btn" class="btn-batch" style="margin-top: 0.75rem;" onclick="bulkAddPicks()">📋 Bulk Add Picks</button>
@@ -494,7 +531,7 @@
         </div>
         <button type="button" id="set-parlay-btn" class="btn-gold" onclick="setParlayPickersFromPreviousWeek()">🎯 Set Parlay Pickers from Previous Week</button>
       </div>
-      <p style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-muted); margin-bottom: 1.1rem; text-align: center;">
+      <p style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-muted); margin-bottom: 1.1rem; text-align: center;">
         Ranks the week selected above (Week N) using Week N-1's graded picks: wins first, then draws, then losses — each ranked by margin of cover — down to 5 players.
       </p>
       <input type="text" class="filter-input" placeholder="🔍 Filter active picks by player or team..." oninput="filterPicksTable('active', this.value)">
@@ -532,6 +569,50 @@
 
     const { createClient } = window.supabase;
     const _supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    function esc(v) {
+      return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    // ---- Sign-in ----
+    // The database only accepts changes from a signed-in admin (see
+    // supabase/admin-only-writes.sql), so the tools stay hidden until then.
+    let adminStarted = false;
+    function showSignedIn(session) {
+      document.body.classList.remove('auth-checking');
+      if (session) {
+        document.body.classList.add('authed');
+        document.getElementById('signed-in-email').textContent = session.user.email || '';
+        if (!adminStarted) { adminStarted = true; initAdmin(); }
+      } else {
+        document.body.classList.remove('authed');
+      }
+    }
+    async function startAuth() {
+      document.body.classList.add('auth-checking');
+      const { data } = await _supabase.auth.getSession();
+      showSignedIn(data.session);
+      _supabase.auth.onAuthStateChange((_event, session) => showSignedIn(session));
+      document.getElementById('login-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('login-btn');
+        const msg = document.getElementById('login-msg');
+        btn.disabled = true; btn.textContent = 'Signing in...'; msg.textContent = '';
+        const { error } = await _supabase.auth.signInWithPassword({
+          email: document.getElementById('login-email').value.trim(),
+          password: document.getElementById('login-password').value
+        });
+        btn.disabled = false; btn.textContent = 'Sign in';
+        if (error) msg.textContent = error.message === 'Invalid login credentials'
+          ? 'That email and password don\'t match an admin account.'
+          : `Couldn't sign in: ${error.message}`;
+      });
+    }
+    async function signOut() {
+      if (hasAnyUnsavedChanges() && !confirm('You have unsaved changes. Sign out and lose them?')) return;
+      await _supabase.auth.signOut();
+      location.reload();
+    }
 
     let allWeeksCache = [];
     let allPlayersCache = [];
@@ -835,7 +916,7 @@
       return '';
     }
 
-    // Mirrors getCurrentWeek() in ogindex.html: a week explicitly marked
+    // Mirrors getCurrentWeek() in index.html: a week explicitly marked
     // status='open' always wins; otherwise the most recent week (by
     // start_date) whose date has arrived and isn't force-closed. Kept in
     // sync so "the current week" means the same thing here as on the
@@ -1156,9 +1237,9 @@
           if (p.margin !== null && p.margin !== undefined) tr.dataset.margin = p.margin;
           const resultClass = p.result ? `res-select-${p.result}` : '';
           tr.innerHTML = `
-            <td><strong>${p.players?.initials || '??'}</strong></td>
+            <td><strong>${esc(p.players?.initials || '??')}</strong></td>
             <td>
-              <input type="text" class="row-selection" value="${p.selection || ''}">
+              <input type="text" class="row-selection" value="${esc(p.selection || '')}">
             </td>
             <td style="text-align: center;"><input type="checkbox" class="row-parlay" ${p.is_parlay ? 'checked' : ''}></td>
             <td>
@@ -1936,7 +2017,7 @@
       }
     }
 
-    initAdmin();
+    startAuth();
   </script>
 </body>
 </html>

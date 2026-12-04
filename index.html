@@ -96,9 +96,12 @@
       text-decoration: none;
       transition: all 0.2s ease;
       background-color: transparent;
-      border: 1px solid var(--border);
-      border-bottom: 2px solid var(--border);
+      border: 1px solid #34474f;
+      border-bottom: 2px solid #34474f;
       padding: 0.4rem 0.75rem;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
       border-radius: 4px 4px 0 0;
       font-weight: 600;
       font-size: 0.85rem;
@@ -265,8 +268,7 @@
     .compact-card {
       background-color: var(--card-inner);
       border: 1px solid var(--border);
-      border-left: 3px solid var(--border);
-      border-radius: 4px;
+      border-radius: 6px;
       padding: 0.65rem 0.85rem;
       display: flex;
       justify-content: space-between;
@@ -274,18 +276,26 @@
       gap: 0.85rem;
     }
     .compact-card:has(.compact-status.live) {
-      border-left-color: var(--success);
+      border-color: rgba(52, 214, 122, 0.45);
     }
     .compact-card.card-win {
       border-color: rgba(52, 214, 122, 0.45);
-      border-left-color: var(--success);
       background: linear-gradient(135deg, rgba(52, 214, 122, 0.09), var(--card-inner) 55%);
     }
     .compact-card.card-loss {
       border-color: rgba(255, 107, 107, 0.45);
-      border-left-color: var(--danger);
       background: linear-gradient(135deg, rgba(255, 107, 107, 0.09), var(--card-inner) 55%);
     }
+
+    .compact-card.card-win .compact-pick-info, .compact-card.card-loss .compact-pick-info { display: flex; align-items: baseline; }
+    .compact-card.card-win .compact-pick-info { --res-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.5 8.5l3.5 3.5L13.5 4' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+    .compact-card.card-loss .compact-pick-info { --res-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 4l8 8M12 4l-8 8' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E"); }
+    .compact-card.card-win .compact-pick-info::before, .compact-card.card-loss .compact-pick-info::before {
+      content: ''; width: 0.75em; height: 0.75em; margin-right: 0.4em; flex-shrink: 0; align-self: center;
+      -webkit-mask: var(--res-icon) center / contain no-repeat; mask: var(--res-icon) center / contain no-repeat;
+    }
+    .compact-card.card-win .compact-pick-info::before { background: var(--success); }
+    .compact-card.card-loss .compact-pick-info::before { background: var(--danger); }
 
     .compact-left {
       display: flex;
@@ -319,7 +329,7 @@
 
     .compact-status {
       font-family: var(--font-mono);
-      font-size: 0.66rem;
+      font-size: 0.75rem;
       font-weight: 700;
       color: var(--text-muted);
       text-transform: uppercase;
@@ -351,7 +361,7 @@
     /* Margin Badges for Live/Final Spreads & Totals */
     .margin-badge {
       font-family: var(--font-mono);
-      font-size: 0.68rem;
+      font-size: 0.78rem;
       font-weight: 700;
       padding: 0.15rem 0.45rem;
       border-radius: 3px;
@@ -509,10 +519,11 @@
       padding: 0.4rem 0.75rem;
       border-radius: 4px;
       font-family: var(--font-label);
-      font-size: 0.78rem;
+      font-size: 0.9rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.4px;
+      min-height: 36px;
       cursor: pointer;
       transition: background-color 0.2s;
     }
@@ -538,7 +549,7 @@
     /* Progress Pills (used by the sticky bar) */
     .progress-pill {
       font-family: var(--font-mono);
-      font-size: 0.68rem;
+      font-size: 0.75rem;
       font-weight: 700;
       letter-spacing: 0.4px;
       text-transform: uppercase;
@@ -573,7 +584,7 @@
     .sticky-bar-title {
       font-family: var(--font-label);
       font-weight: 700;
-      font-size: 0.85rem;
+      font-size: 1rem;
       color: var(--text);
       white-space: nowrap;
       overflow: hidden;
@@ -584,6 +595,74 @@
       gap: 0.35rem;
       flex-shrink: 0;
     }
+
+    @media (max-width: 480px) {
+      body { padding-top: 1.25rem; }
+      header img { max-height: 60px; margin-bottom: 0.5rem; }
+      h1.main-title { font-size: 2.4rem; margin-bottom: 1rem; }
+      nav { margin-bottom: 1.5rem; }
+    }
+
+    /* Win / loss / push marks, so results don't rely on colour alone */
+    .res-W::before, .res-L::before, .res-D::before {
+      content: ''; width: 0.8em; height: 0.8em; margin-right: 0.35em; flex-shrink: 0;
+      background: currentColor;
+      -webkit-mask: var(--res-icon) center / contain no-repeat; mask: var(--res-icon) center / contain no-repeat;
+    }
+    .res-W { --res-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.5 8.5l3.5 3.5L13.5 4' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+    .res-L { --res-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 4l8 8M12 4l-8 8' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E"); }
+    .res-D { --res-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8h9' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E"); }
+
+    /* ---- Week headline + scoreboard ---- */
+    .current-week-card-header.week-headline {
+      font-size: 2.4rem; line-height: 1; padding: 1rem 1.1rem 0.85rem;
+      display: flex; align-items: baseline; justify-content: center; gap: 0.75rem; letter-spacing: 1px;
+    }
+    .headline-note { font-family: var(--font-label); font-size: 1rem; font-weight: 700; color: var(--text-muted); letter-spacing: 0.6px; }
+    .scoreboard {
+      display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 1px;
+      background: var(--border); border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+      margin: 0.35rem 0 0.25rem;
+    }
+    .sb-cell { background: var(--card-inner); padding: 0.75rem 0.5rem 0.7rem; }
+    .sb-label { font-family: var(--font-label); font-weight: 700; font-size: 0.85rem; letter-spacing: 1px; text-transform: uppercase; color: var(--text-muted); }
+    .sb-big { font-family: var(--font-display); font-size: 2rem; line-height: 1.05; margin: 0.2rem 0 0.15rem; color: var(--text); font-variant-numeric: tabular-nums; }
+    .sb-detail { font-family: var(--font-label); font-weight: 600; font-size: 0.9rem; color: var(--text-muted); }
+    .sb-cell.sb-alive .sb-big { color: var(--accent); }
+    .sb-cell.sb-win { background: linear-gradient(180deg, rgba(52, 214, 122, 0.16), var(--card-inner)); }
+    .sb-cell.sb-win .sb-big { color: var(--success); }
+    .sb-cell.sb-loss { background: linear-gradient(180deg, rgba(255, 107, 107, 0.13), var(--card-inner)); }
+    .sb-cell.sb-loss .sb-big { color: var(--danger); }
+    .sb-hit {
+      margin-top: 0.6rem; padding: 0.6rem 0.8rem; border-radius: 6px;
+      font-family: var(--font-display); font-size: 1.2rem; letter-spacing: 0.5px; text-transform: uppercase;
+      color: var(--success); background: rgba(52, 214, 122, 0.1); border: 1px solid rgba(52, 214, 122, 0.4);
+    }
+    .pick-who {
+      font-family: var(--font-mono); font-weight: 700; font-size: 0.75rem; letter-spacing: 0.3px;
+      color: var(--text); background: rgba(255, 255, 255, 0.07); border: 1px solid var(--border);
+      border-radius: 4px; padding: 0.05rem 0.35rem; margin-right: 0.45rem; flex-shrink: 0;
+    }
+    .compact-pick-info { display: flex; align-items: flex-start; font-size: 1rem; line-height: 1.25; }
+    .compact-pick-info .pick-sel { flex: 1; min-width: 0; }
+    .compact-pick-info .pick-who { margin-top: 0.05rem; }
+    .compact-card.card-win .compact-pick-info::before, .compact-card.card-loss .compact-pick-info::before { align-self: auto; margin-top: 0.3em; }
+    .pick-item .pick-who { margin-right: 0.4rem; }
+    .between-title { font-family: var(--font-label); font-weight: 700; font-size: 1rem; letter-spacing: 0.8px; text-transform: uppercase; color: var(--text-muted); margin: 0.2rem 0 0.5rem; }
+    .between-msg { color: var(--text-muted); padding: 1.5rem; font-size: 1rem; }
+    .btn-retry { margin-left: 0.5rem; min-height: 36px; padding: 0 0.9rem; border-radius: 4px; border: 1px solid var(--accent); background: transparent; color: var(--accent); font-family: var(--font-label); font-weight: 700; font-size: 0.95rem; text-transform: uppercase; cursor: pointer; }
+    .between-links { display: flex; gap: 0.5rem; justify-content: center; margin: 1.1rem 0 0.3rem; flex-wrap: wrap; }
+    .between-links a {
+      min-height: 44px; display: inline-flex; align-items: center; padding: 0 1rem; border-radius: 4px;
+      border: 1px solid #34474f; color: var(--text); text-decoration: none;
+      font-family: var(--font-label); font-weight: 700; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    .between-links a:hover { border-color: var(--accent); color: var(--accent); }
+    .compact-scores-grid { margin-top: 1rem; }
+    @media (max-width: 480px) {
+      .sb-big { font-size: 1.65rem; }
+      .current-week-card-header.week-headline { font-size: 2.1rem; }
+    }
   </style>
 </head>
 <body>
@@ -591,7 +670,6 @@
   <div class="container">
     <header>
       <img src="logo.PNG" alt="BBBC Logo" onerror="this.style.display='none'">
-      <div class="eyebrow">Week Results</div>
       <h1 class="main-title">BBBCWSCLP</h1>
     </header>
 
@@ -906,11 +984,19 @@
 
       if (toSync.length === 0) return;
 
+      // Visitors grade through record_result (supabase/admin-only-writes.sql),
+      // which can only fill in a result on a pick that isn't final yet. Until
+      // that SQL has been run the function doesn't exist, so fall back to the
+      // old direct update.
       for (const p of toSync) {
-        const { error } = await _supabase
-          .from('picks')
-          .update({ result: p.computedResult, margin: p.margin, is_finalized: true })
-          .eq('id', p.id);
+        if (p.dbResult && p.is_finalized) continue; // already final; only the admin changes it now
+        let { error } = await _supabase.rpc('record_result', { p_pick_id: p.id, p_result: p.computedResult, p_margin: p.margin });
+        if (error && (error.code === 'PGRST202' || error.code === '42883')) {
+          ({ error } = await _supabase
+            .from('picks')
+            .update({ result: p.computedResult, margin: p.margin, is_finalized: true })
+            .eq('id', p.id));
+        }
         if (error) console.error(`Failed to sync result for pick ${p.id}:`, error.message);
       }
     }
@@ -1109,7 +1195,7 @@
       const pillsEl = document.getElementById('sticky-bar-pills');
       if (!bar || !title || !pillsEl) return;
 
-      title.textContent = `Week ${weekNumber} Parlay`;
+      title.textContent = `Week ${weekNumber}`;
 
       let pills = '';
       if (counts.live > 0) pills += `<span class="progress-pill pill-live">${counts.live} Live</span>`;
@@ -1118,6 +1204,63 @@
       pillsEl.innerHTML = pills;
 
       bar.style.display = 'flex';
+    }
+
+    function esc(v) {
+      return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    // Tally of results for a set of picks: W/L/D plus how many are undecided.
+    function tally(picks, key = 'finalResultForScoring') {
+      const t = { W: 0, L: 0, D: 0, open: 0 };
+      picks.forEach(p => { const r = p[key]; if (r === 'W' || r === 'L' || r === 'D') t[r]++; else t.open++; });
+      return t;
+    }
+    const record = t => `${t.W}–${t.L}${t.D ? `–${t.D}` : ''}`;
+
+    // The scoreboard at the top of the week: parlay fate, others, and the week overall.
+    function renderScoreboard(parlayPicks, otherPicks, key = 'finalResultForScoring') {
+      const pt = tally(parlayPicks, key), ot = tally(otherPicks, key), all = tally(parlayPicks.concat(otherPicks), key);
+      let parlayState = 'Alive', parlayClass = 'sb-alive';
+      if (parlayPicks.length === 0) { parlayState = 'Not set'; parlayClass = ''; }
+      else if (pt.L > 0) { parlayState = 'Busted'; parlayClass = 'sb-loss'; }
+      else if (pt.open === 0) { parlayState = 'Hit'; parlayClass = 'sb-win'; }
+      const parlayDetail = parlayPicks.length ? `${pt.W} of ${parlayPicks.length} hit` : '&nbsp;';
+      const cell = (label, big, detail, cls = '') =>
+        `<div class="sb-cell ${cls}"><div class="sb-label">${label}</div><div class="sb-big">${big}</div><div class="sb-detail">${detail}</div></div>`;
+      let html = `<div class="scoreboard">`;
+      html += cell('Parlay', parlayState, parlayDetail, parlayClass);
+      html += cell('Others', otherPicks.length ? record(ot) : '—', ot.open ? `${ot.open} to go` : (otherPicks.length ? 'Final' : '&nbsp;'));
+      html += cell('Week', record(all), all.open ? `${all.open} to go` : 'Final');
+      html += `</div>`;
+      if (parlayClass === 'sb-win') html += `<div class="sb-hit">Parlay hit. All ${parlayPicks.length} legs came in.</div>`;
+      return html;
+    }
+
+    // Shown when no week is open: last week's final board instead of a dead end.
+    async function renderBetweenWeeks() {
+      const { data: weeks, error } = await _supabase
+        .from('weeks').select('*').order('start_date', { ascending: false }).limit(1);
+      if (error) {
+        return `<div class="current-week-card"><div class="between-msg">Couldn't reach the league database. <button class="btn-retry" onclick="loadActiveWeek(true)">Retry</button></div></div>`;
+      }
+      const last = weeks && weeks[0];
+      if (!last) return `<div class="current-week-card"><div class="between-msg">No weeks yet this season.</div></div>`;
+      const { data: picks } = await _supabase
+        .from('picks').select('*, players(initials)').eq('week_id', last.id).order('created_at', { ascending: true });
+      const list = picks || [];
+      const parlay = list.filter(p => p.is_parlay === true), others = list.filter(p => !p.is_parlay);
+      const chip = p => `<div class="pick-item ${p.result ? 'res-' + esc(p.result) : 'res-pending'}"><span class="pick-who">${esc(p.players?.initials || '??')}</span>${esc(p.selection)}</div>`;
+      let html = `<div class="current-week-card">`;
+      html += `<div class="current-week-card-header week-headline"><span>Week ${last.week_number + 1}</span><span class="headline-note">Not open yet</span></div>`;
+      html += `<div class="current-week-card-body">`;
+      html += `<div class="between-title">Last week · Week ${last.week_number}</div>`;
+      html += renderScoreboard(parlay, others, 'result');
+      if (parlay.length) html += `<div class="category-title">Parlay</div><div class="picks-group">${parlay.map(chip).join('')}</div>`;
+      if (others.length) html += `<div class="category-title category-title-divider">Others</div><div class="picks-group">${others.map(chip).join('')}</div>`;
+      html += `<div class="between-links"><a href="standings.html">Standings</a><a href="season.html">Week ${last.week_number} in Season</a></div>`;
+      html += `</div></div>`;
+      return html;
     }
 
     async function loadActiveWeek(isInitialLoad = true) {
@@ -1141,8 +1284,8 @@
 
       if (!currentWeek) {
         if (isInitialLoad) {
-          container.innerHTML = '<div class="current-week-card"><div style="color: var(--text-muted); padding: 1.5rem;">No open weeks currently active.</div></div>';
           previewContainer.innerHTML = '';
+          container.innerHTML = await renderBetweenWeeks();
         }
         const bar = document.getElementById('sticky-bar');
         if (bar) bar.style.display = 'none';
@@ -1214,29 +1357,10 @@
       const otherPicks = evaluatedPicks.filter(p => !p.is_parlay);
 
       let html = `<div class="current-week-card">`;
-      html += `<div class="current-week-card-header"><span>Week ${currentWeek.week_number} Parlay</span></div>`;
+      html += `<div class="current-week-card-header week-headline"><span>Week ${currentWeek.week_number}</span></div>`;
       html += `<div class="current-week-card-body">`;
 
-      if (parlayPicks.length > 0) {
-        html += `<div class="picks-group">`;
-        parlayPicks.forEach(p => {
-          const resClass = p.result ? `res-${p.result}` : 'res-pending';
-          html += `<div class="pick-item ${resClass}">${p.players?.initials || '??'}: ${p.selection}</div>`;
-        });
-        html += `</div>`;
-      } else {
-        html += `<div class="picks-group" style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.5rem; text-align: center; max-width: none; display: block;">No consensus parlay picks designated yet.</div>`;
-      }
-
-      if (otherPicks.length > 0) {
-        const dividerClass = parlayPicks.length > 0 ? 'category-title-divider' : '';
-        html += `<div class="category-title ${dividerClass}">Others:</div><div class="picks-group">`;
-        otherPicks.forEach(p => {
-          const resClass = p.result ? `res-${p.result}` : 'res-pending';
-          html += `<div class="pick-item ${resClass}">${p.players?.initials || '??'}: ${p.selection}</div>`;
-        });
-        html += `</div>`;
-      }
+      html += renderScoreboard(parlayPicks, otherPicks);
 
       if (currentWeek.slip_link || currentWeek.gambly_link) {
         html += `<div style="display: flex; flex-direction: column; gap: 0.75rem; margin-top: 1.5rem; margin-bottom: 1.5rem; width: 100%; align-items: center;">`;
@@ -1248,36 +1372,6 @@
         }
         html += `</div>`;
       }
-
-      html += `
-        <div class="promo-video-wrap" onclick="
-          const wrap = this;
-          const vid = wrap.querySelector('video');
-          const btn = wrap.querySelector('.custom-play-btn');
-          if (vid.paused) {
-            vid.play();
-            btn.style.display = 'none';
-            wrap.classList.add('playing');
-          } else {
-            vid.pause();
-            btn.style.display = 'flex';
-            wrap.classList.remove('playing');
-          }
-        ">
-          <video width="100%" preload="metadata" playsinline webkit-playsinline poster="https://gutmpjminpqhtwtilbzx.supabase.co/storage/v1/object/public/videos/video-thumb.jpg" onended="
-            const wrap = this.parentElement;
-            wrap.querySelector('.custom-play-btn').style.display = 'flex';
-            wrap.classList.remove('playing');
-          ">
-            <source src="https://gutmpjminpqhtwtilbzx.supabase.co/storage/v1/object/public/videos/copy_D8DAA3C6-BD5A-4262-89FC-9CFC39DAAD65.mp4" type="video/mp4">
-            <source src="https://gutmpjminpqhtwtilbzx.supabase.co/storage/v1/object/public/videos/copy_D8DAA3C6-BD5A-4262-89FC-9CFC39DAAD65.mov" type="video/quicktime">
-            Your browser does not support the video tag.
-          </video>
-          <div class="custom-play-btn">
-            <div class="play-triangle"></div>
-          </div>
-        </div>
-      `;
 
       const allDisplayPicks = evaluatedPicks;
       if (allDisplayPicks.length > 0) {
@@ -1368,7 +1462,7 @@
 
             let picksStackHtml = `<div class="compact-picks-stack">`;
             entriesArray.forEach(entry => {
-              picksStackHtml += `<div class="compact-pick-info">${entry.initialsList.join(', ')}: ${entry.selection}</div>`;
+              picksStackHtml += `<div class="compact-pick-info">${entry.initialsList.map(i => `<span class="pick-who">${esc(i)}</span>`).join('')}<span class="pick-sel">${esc(entry.selection)}</span></div>`;
             });
             picksStackHtml += `</div>`;
 
@@ -1377,9 +1471,12 @@
               entriesArray.forEach(entry => {
                 const marginVal = entry.pickObj.margin;
                 if (marginVal !== undefined && marginVal !== -999) {
-                  let badgeText = marginVal > 0 ? `+${marginVal}` : `${marginVal}`;
+                  const amt = Math.abs(marginVal);
+                  let badgeText;
+                  if (statusType === 'in') badgeText = marginVal > 0 ? `Up ${amt}` : (marginVal < 0 ? `Down ${amt}` : 'Even');
+                  else badgeText = marginVal > 0 ? `Won by ${amt}` : (marginVal < 0 ? `Lost by ${amt}` : 'Push');
                   let badgeClass = marginVal > 0 ? 'margin-pos' : (marginVal < 0 ? 'margin-neg' : 'margin-even');
-                  marginBadgesHtml += `<span class="margin-badge ${badgeClass}" title="Current cover/total margin">${badgeText}</span>`;
+                  marginBadgesHtml += `<span class="margin-badge ${badgeClass}" title="How far the pick is covering or missing">${badgeText}</span>`;
                 }
               });
             }
@@ -1412,7 +1509,7 @@
           } else {
             let picksStackHtml = `<div class="compact-picks-stack">`;
             entriesArray.forEach(entry => {
-              picksStackHtml += `<div class="compact-pick-info">${entry.initialsList.join(', ')}: ${entry.selection}</div>`;
+              picksStackHtml += `<div class="compact-pick-info">${entry.initialsList.map(i => `<span class="pick-who">${esc(i)}</span>`).join('')}<span class="pick-sel">${esc(entry.selection)}</span></div>`;
             });
             picksStackHtml += `</div>`;
 
@@ -1431,6 +1528,36 @@
         });
         html += `</div>`;
       }
+      html += `
+        <div class="promo-video-wrap" onclick="
+          const wrap = this;
+          const vid = wrap.querySelector('video');
+          const btn = wrap.querySelector('.custom-play-btn');
+          if (vid.paused) {
+            vid.play();
+            btn.style.display = 'none';
+            wrap.classList.add('playing');
+          } else {
+            vid.pause();
+            btn.style.display = 'flex';
+            wrap.classList.remove('playing');
+          }
+        ">
+          <video width="100%" preload="metadata" playsinline webkit-playsinline poster="https://gutmpjminpqhtwtilbzx.supabase.co/storage/v1/object/public/videos/video-thumb.jpg" onended="
+            const wrap = this.parentElement;
+            wrap.querySelector('.custom-play-btn').style.display = 'flex';
+            wrap.classList.remove('playing');
+          ">
+            <source src="https://gutmpjminpqhtwtilbzx.supabase.co/storage/v1/object/public/videos/copy_D8DAA3C6-BD5A-4262-89FC-9CFC39DAAD65.mp4" type="video/mp4">
+            <source src="https://gutmpjminpqhtwtilbzx.supabase.co/storage/v1/object/public/videos/copy_D8DAA3C6-BD5A-4262-89FC-9CFC39DAAD65.mov" type="video/quicktime">
+            Your browser does not support the video tag.
+          </video>
+          <div class="custom-play-btn">
+            <div class="play-triangle"></div>
+          </div>
+        </div>
+      `;
+
       html += `</div></div>`;
 
       const videoState = captureVideoState(container);
