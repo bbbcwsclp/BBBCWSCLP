@@ -984,11 +984,19 @@
 
       if (toSync.length === 0) return;
 
+      // Visitors grade through record_result (supabase/admin-only-writes.sql),
+      // which can only fill in a result on a pick that isn't final yet. Until
+      // that SQL has been run the function doesn't exist, so fall back to the
+      // old direct update.
       for (const p of toSync) {
-        const { error } = await _supabase
-          .from('picks')
-          .update({ result: p.computedResult, margin: p.margin, is_finalized: true })
-          .eq('id', p.id);
+        if (p.dbResult && p.is_finalized) continue; // already final; only the admin changes it now
+        let { error } = await _supabase.rpc('record_result', { p_pick_id: p.id, p_result: p.computedResult, p_margin: p.margin });
+        if (error && (error.code === 'PGRST202' || error.code === '42883')) {
+          ({ error } = await _supabase
+            .from('picks')
+            .update({ result: p.computedResult, margin: p.margin, is_finalized: true })
+            .eq('id', p.id));
+        }
         if (error) console.error(`Failed to sync result for pick ${p.id}:`, error.message);
       }
     }
