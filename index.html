@@ -658,6 +658,9 @@
       font-family: var(--font-label); font-weight: 700; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.5px;
     }
     .between-links a:hover { border-color: var(--accent); color: var(--accent); }
+    .season-over-title { font-family: var(--font-display); font-size: 1.9rem; line-height: 1.05; text-transform: uppercase; color: var(--text); margin: 0.25rem 0 0.5rem; }
+    .season-over-text { font-family: var(--font-label); font-size: 1.05rem; color: var(--text-muted); line-height: 1.4; }
+    .upcoming-preview-card .between-links { justify-content: flex-start; margin-bottom: 0; }
     .compact-scores-grid { margin-top: 1rem; }
     @media (max-width: 480px) {
       .sb-big { font-size: 1.65rem; }
@@ -1237,6 +1240,21 @@
       return html;
     }
 
+    // The league plays Week 0 through Week 13. After that there's no next
+    // week, so the page points to next season instead.
+    const FINAL_WEEK = 13;
+
+    function renderSeasonOver(season) {
+      const next = season ? season + 1 : null;
+      return `
+        <div class="upcoming-preview-card">
+          <div class="upcoming-preview-header"><span>Next season</span><span>${next ? `${next} · Week 0` : 'Week 0'}</span></div>
+          <div class="season-over-title">That's the season.</div>
+          <p class="season-over-text">Week ${FINAL_WEEK} was the last week${season ? ` of ${season}` : ''}. Picks start again with Week 0 next fall.</p>
+          <div class="between-links"><a href="standings.html">Final standings</a><a href="halloffame.html">Hall of Fame</a></div>
+        </div>`;
+    }
+
     // Shown when no week is open: last week's final board instead of a dead end.
     async function renderBetweenWeeks() {
       const { data: weeks, error } = await _supabase
@@ -1252,9 +1270,12 @@
       const parlay = list.filter(p => p.is_parlay === true), others = list.filter(p => !p.is_parlay);
       const chip = p => `<div class="pick-item ${p.result ? 'res-' + esc(p.result) : 'res-pending'}"><span class="pick-who">${esc(p.players?.initials || '??')}</span>${esc(p.selection)}</div>`;
       let html = `<div class="current-week-card">`;
-      html += `<div class="current-week-card-header week-headline"><span>Week ${last.week_number + 1}</span><span class="headline-note">Not open yet</span></div>`;
+      const seasonDone = last.week_number >= FINAL_WEEK;
+      html += seasonDone
+        ? `<div class="current-week-card-header week-headline"><span>${last.season ? `${last.season} season` : 'Season'}</span><span class="headline-note">Final</span></div>`
+        : `<div class="current-week-card-header week-headline"><span>Week ${last.week_number + 1}</span><span class="headline-note">Not open yet</span></div>`;
       html += `<div class="current-week-card-body">`;
-      html += `<div class="between-title">Last week · Week ${last.week_number}</div>`;
+      html += `<div class="between-title">${seasonDone ? 'Final week' : 'Last week'} · Week ${last.week_number}</div>`;
       html += renderScoreboard(parlay, others, 'result');
       if (parlay.length) html += `<div class="category-title">Parlay</div><div class="picks-group">${parlay.map(chip).join('')}</div>`;
       if (others.length) html += `<div class="category-title category-title-divider">Others</div><div class="picks-group">${others.map(chip).join('')}</div>`;
@@ -1284,8 +1305,10 @@
 
       if (!currentWeek) {
         if (isInitialLoad) {
-          previewContainer.innerHTML = '';
           container.innerHTML = await renderBetweenWeeks();
+          const { data: lastWeeks } = await _supabase.from('weeks').select('week_number, season').order('start_date', { ascending: false }).limit(1);
+          const lastWeek = lastWeeks && lastWeeks[0];
+          previewContainer.innerHTML = lastWeek && lastWeek.week_number >= FINAL_WEEK ? renderSeasonOver(lastWeek.season) : '';
         }
         const bar = document.getElementById('sticky-bar');
         if (bar) bar.style.display = 'none';
@@ -1563,6 +1586,13 @@
       const videoState = captureVideoState(container);
       container.innerHTML = html;
       restoreVideoState(container, videoState);
+
+      // Final week: no next-week pickers to rank.
+      if (currentWeek.week_number >= FINAL_WEEK) {
+        cachedData.top5 = [];
+        previewContainer.innerHTML = renderSeasonOver(currentWeek.season);
+        return;
+      }
 
       let previewHtml = `
         <div class="upcoming-preview-card">
