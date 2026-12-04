@@ -136,7 +136,7 @@
       font-size: 1.5rem;
       letter-spacing: 0.5px;
       text-transform: uppercase;
-      margin-bottom: 1rem;
+      margin: 1.75rem 0 1rem;
       color: var(--text);
       text-align: center;
     }
@@ -154,8 +154,10 @@
       gap: 0.3rem;
     }
     .stat-card .stat-label {
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: 0.85rem;
+      letter-spacing: 1px;
       color: var(--text-muted);
       text-transform: uppercase;
       letter-spacing: 0.5px;
@@ -174,7 +176,7 @@
     }
     .stat-card .stat-value {
       font-family: var(--font-label);
-      font-size: 0.98rem;
+      font-size: 1.15rem;
       font-weight: 700;
       color: var(--text);
       line-height: 1.2;
@@ -182,7 +184,7 @@
     }
     .stat-card .stat-sub {
       font-family: var(--font-mono);
-      font-size: 0.72rem;
+      font-size: 0.8rem;
       font-weight: 700;
       color: var(--text-muted);
       opacity: 0.9;
@@ -397,6 +399,60 @@
     .res-W { --res-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.5 8.5l3.5 3.5L13.5 4' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
     .res-L { --res-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 4l8 8M12 4l-8 8' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E"); }
     .res-D { --res-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8h9' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E"); }
+
+    /* Group scoreboard (same device as the Weekly page) */
+    .scoreboard {
+      display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 1px;
+      background: var(--border); border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+      margin-bottom: 0.5rem;
+    }
+    .sb-cell { background: var(--card-inner); padding: 0.9rem 0.5rem 0.8rem; }
+    .sb-label { font-family: var(--font-label); font-weight: 700; font-size: 0.85rem; letter-spacing: 1px; text-transform: uppercase; color: var(--text-muted); }
+    .sb-big { font-family: var(--font-display); font-size: 2.1rem; line-height: 1.05; margin: 0.25rem 0 0.15rem; color: var(--text); font-variant-numeric: tabular-nums; }
+    .sb-detail { font-family: var(--font-label); font-weight: 600; font-size: 0.9rem; color: var(--text-muted); }
+    .sb-main .sb-big { color: var(--accent); font-size: 2.5rem; }
+
+    /* Week strip */
+    .week-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.4rem; margin-bottom: 1.75rem; }
+    .week-tile {
+      position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-height: 58px; padding: 0.35rem 0.1rem; border-radius: 6px; text-decoration: none;
+      background: var(--card-inner); border: 1px solid var(--border); color: var(--text);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .week-tile:hover { border-color: var(--accent); }
+    .week-tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .wt-num { font-family: var(--font-label); font-weight: 700; font-size: 0.8rem; color: var(--text-muted); letter-spacing: 0.5px; }
+    .wt-rec { font-family: var(--font-display); font-size: 1.15rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+    .ws-up { background: rgba(52, 214, 122, 0.1); border-color: rgba(52, 214, 122, 0.35); }
+    .ws-up .wt-rec { color: var(--success); }
+    .ws-down { background: rgba(255, 107, 107, 0.08); border-color: rgba(255, 107, 107, 0.3); }
+    .ws-down .wt-rec { color: var(--danger); }
+    .ws-hit { border: 2px solid var(--accent); }
+    .wt-hit {
+      position: absolute; top: -8px; left: 50%; transform: translateX(-50%);
+      font-family: var(--font-label); font-weight: 700; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px;
+      background: var(--accent); color: var(--bg); padding: 0 0.3rem; border-radius: 3px; line-height: 1.35;
+    }
+
+    /* Week cards */
+    .parlay-outcome {
+      font-family: var(--font-label); font-size: 0.85rem; font-weight: 700; letter-spacing: 0.5px;
+      padding: 0.15rem 0.5rem; border-radius: 10px; color: var(--text-muted); border: 1px solid var(--border);
+    }
+    .parlay-outcome.po-hit { color: var(--bg); background: var(--accent); border-color: var(--accent); }
+    .pick-who {
+      font-family: var(--font-mono); font-weight: 700; font-size: 0.75rem;
+      color: var(--text); background: rgba(255, 255, 255, 0.07); border: 1px solid var(--border);
+      border-radius: 4px; padding: 0.05rem 0.35rem; margin-right: 0.4rem;
+    }
+    .week-history-card-header { font-size: 1.35rem; }
+    @media (max-width: 480px) {
+      .sb-big { font-size: 1.6rem; }
+      .sb-main .sb-big { font-size: 1.9rem; }
+      .week-strip { gap: 0.3rem; }
+      .wt-rec { font-size: 1rem; }
+    }
   </style>
 </head>
 <body>
@@ -404,7 +460,7 @@
   <div class="container">
     <header>
       <img src="logo.PNG" alt="BBBC Logo" onerror="this.style.display='none'">
-      <h1 class="main-title">Performance</h1>
+      <h1 class="main-title">Season</h1>
     </header>
 
     <nav>
@@ -447,12 +503,18 @@
       'mississippi st': 'mississippi state'
     };
 
+    function esc(v) {
+      return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
     function titleCase(str) {
       return str.replace(/\w\S*/g, txt => txt.charAt(0).toUpperCase() + txt.slice(1).toLowerCase());
     }
 
     function canonicalizeTeamName(rawTeamName) {
-      const lower = rawTeamName.trim().toLowerCase();
+      const trimmed = rawTeamName.trim();
+      if (/^[A-Z&]{2,5}$/.test(trimmed) && !TEAM_ALIASES[trimmed.toLowerCase()]) return trimmed;
+      const lower = trimmed.toLowerCase();
       const canonicalLower = TEAM_ALIASES[lower] || lower;
       return titleCase(canonicalLower);
     }
@@ -719,20 +781,27 @@
       const biggestLossSub = biggestLoss ? `(${biggestLoss.margin})` : '';
 
       // --- RENDER SELECTION ---
-      let html = `<div class="section-title">Team Metrics</div>`;
+      const pct = (w, l, d) => (w + l + d) > 0 ? (((w + d * 0.5) / (w + l + d)) * 100).toFixed(1) + '%' : '—';
+      let html = `
+        <div class="scoreboard">
+          <div class="sb-cell sb-main"><div class="sb-label">Group record</div><div class="sb-big">${totalW}–${totalL}${totalD ? `–${totalD}` : ''}</div><div class="sb-detail">${groupWinPct} win rate</div></div>
+          <div class="sb-cell"><div class="sb-label">Spreads</div><div class="sb-big">${spreadW}–${spreadL}${spreadD ? `–${spreadD}` : ''}</div><div class="sb-detail">${pct(spreadW, spreadL, spreadD)}</div></div>
+          <div class="sb-cell"><div class="sb-label">Over / under</div><div class="sb-big">${ouW}–${ouL}${ouD ? `–${ouD}` : ''}</div><div class="sb-detail">${pct(ouW, ouL, ouD)}</div></div>
+        </div>
+        <div class="section-title">Bragging Rights</div>`;
 
       // Streak Cards Grid
       html += `
         <div class="stats-grid">
           <div class="stat-card">
-            <div class="stat-label">🔥 Hot Streak</div>
+            <div class="stat-label">Hot streak</div>
             <div class="stat-main-row">
               <span class="stat-value" style="color: var(--success);">${hotNames}</span>
               ${hotSub ? `<span class="stat-sub" style="color: var(--success);">${hotSub}</span>` : ''}
             </div>
           </div>
           <div class="stat-card">
-            <div class="stat-label">❄️ Cold Streak</div>
+            <div class="stat-label">Cold streak</div>
             <div class="stat-main-row">
               <span class="stat-value" style="color: var(--danger);">${coldNames}</span>
               ${coldSub ? `<span class="stat-sub" style="color: var(--danger);">${coldSub}</span>` : ''}
@@ -745,14 +814,14 @@
       html += `
         <div class="stats-grid">
           <div class="stat-card">
-            <div class="stat-label">Best Bet Team</div>
+            <div class="stat-label">Best bet team</div>
             <div class="stat-main-row">
               <span class="stat-value" style="color: var(--success);">${topTeamName}</span>
               ${topTeamSub ? `<span class="stat-sub" style="color: var(--success);">${topTeamSub}</span>` : ''}
             </div>
           </div>
           <div class="stat-card">
-            <div class="stat-label">Worst Bet Team</div>
+            <div class="stat-label">Worst bet team</div>
             <div class="stat-main-row">
               <span class="stat-value" style="color: var(--danger);">${worstTeamName}</span>
               ${worstTeamSub ? `<span class="stat-sub" style="color: var(--danger);">${worstTeamSub}</span>` : ''}
@@ -761,50 +830,40 @@
         </div>
         <div class="stats-grid">
           <div class="stat-card">
-            <div class="stat-label">🏆 Biggest Cover</div>
+            <div class="stat-label">Biggest cover</div>
             <div class="stat-main-row">
-              <span class="stat-value" style="color: var(--success); font-size: 0.88rem;">${biggestWinValue}</span>
+              <span class="stat-value" style="color: var(--success); ">${biggestWinValue}</span>
               ${biggestWinSub ? `<span class="stat-sub" style="color: var(--success);">${biggestWinSub}</span>` : ''}
             </div>
           </div>
           <div class="stat-card">
-            <div class="stat-label">💀 Worst Beat</div>
+            <div class="stat-label">Worst beat</div>
             <div class="stat-main-row">
-              <span class="stat-value" style="color: var(--danger); font-size: 0.88rem;">${biggestLossValue}</span>
+              <span class="stat-value" style="color: var(--danger); ">${biggestLossValue}</span>
               ${biggestLossSub ? `<span class="stat-sub" style="color: var(--danger);">${biggestLossSub}</span>` : ''}
             </div>
           </div>
-        </div>
-        <div class="stats-grid">
-          <div class="stat-card">
-            <div class="stat-label">Spread W-L-D</div>
-            <div class="stat-main-row"><span class="stat-value">${spreadW}-${spreadL}-${spreadD}</span></div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-label">O/U W-L-D</div>
-            <div class="stat-main-row"><span class="stat-value">${ouW}-${ouL}-${ouD}</span></div>
-          </div>
-        </div>
-      `;
-
-      // Overall Performance Box
-      html += `
-        <div class="overall-card">
-          <h3>Overall Group Performance</h3>
-          <div class="overall-value">${totalW} - ${totalL} - ${totalD}</div>
-          <div class="overall-sub">Win Rate: ${groupWinPct}</div>
         </div>
       `;
 
       // weeksAscending (chronological order) is used below for the jump nav
       const weeksAscending = [...weeks].sort((a, b) => a.week_number - b.week_number);
 
-      html += `<div class="section-title">Week-by-Week Breakdown</div>`;
+      html += `<div class="section-title">Week by Week</div>`;
 
-      // Jump-to-week nav (chronological, left-to-right)
-      html += `<div class="week-jump-nav">`;
+      // Week strip: every week's group record at a glance; tap to jump to it.
+      html += `<div class="week-strip">`;
       weeksAscending.forEach(w => {
-        html += `<a href="#week-card-${w.week_number}" class="week-jump-pill">W${w.week_number}</a>`;
+        const wp = picks ? picks.filter(p => p.week_id === w.id) : [];
+        const ww = wp.filter(p => p.result === 'W').length, wl = wp.filter(p => p.result === 'L').length, wd = wp.filter(p => p.result === 'D').length;
+        const parlay = wp.filter(p => p.is_parlay === true);
+        const hit = parlay.length > 0 && parlay.every(p => p.result === 'W');
+        const cls = ww + wl + wd === 0 ? 'ws-none' : (ww > wl ? 'ws-up' : (wl > ww ? 'ws-down' : 'ws-even'));
+        html += `<a href="#week-card-${w.week_number}" class="week-tile ${cls} ${hit ? 'ws-hit' : ''}" data-week="${w.week_number}" title="Week ${w.week_number}${hit ? ', parlay hit' : ''}">
+          <span class="wt-num">W${w.week_number}</span>
+          <span class="wt-rec">${ww + wl + wd ? `${ww}–${wl}` : '—'}</span>
+          ${hit ? '<span class="wt-hit">Hit</span>' : ''}
+        </a>`;
       });
       html += `</div>`;
 
@@ -833,11 +892,20 @@
 
         const isCollapsed = idx >= RECENT_WEEKS_SHOWN;
 
+        let parlayOutcome = '';
+        if (parlayPicks.length > 0 && parlayPicks.every(p => p.result)) {
+          const hits = parlayPicks.filter(p => p.result === 'W').length;
+          parlayOutcome = hits === parlayPicks.length
+            ? `<span class="parlay-outcome po-hit">Parlay hit</span>`
+            : `<span class="parlay-outcome">Parlay ${hits}/${parlayPicks.length}</span>`;
+        }
+
         html += `
           <div class="week-history-card ${cardTintClass} ${isCollapsed ? 'collapsed-week' : ''}" id="week-card-${week.week_number}">
             <div class="week-history-card-header">
-              <span>🏈 Week ${week.week_number}${weekStatus !== 'CLOSED' ? ` (${weekStatus})` : ''}</span>
-              ${decidedWeekPicks.length > 0 ? `<span class="week-summary-badge ${badgeClass}">${weekW}W-${weekL}L-${weekD}D</span>` : ''}
+              <span>Week ${week.week_number}${weekStatus !== 'CLOSED' ? ` (${weekStatus})` : ''}</span>
+              ${decidedWeekPicks.length > 0 ? `<span class="week-summary-badge ${badgeClass}">${weekW}–${weekL}${weekD ? `–${weekD}` : ''}</span>` : ''}
+              ${parlayOutcome}
             </div>
             <div class="week-history-card-body">
         `;
@@ -849,7 +917,7 @@
             html += `<div class="history-category">Parlay</div><div class="history-picks-list">`;
             parlayPicks.forEach(p => {
               const resClass = p.result ? `res-${p.result}` : 'res-pending';
-              html += `<div class="history-pick-item ${resClass}"><strong>${p.players?.initials || '??'}:</strong>&nbsp;${p.selection}</div>`;
+              html += `<div class="history-pick-item ${resClass}"><span class="pick-who">${esc(p.players?.initials || '??')}</span>${esc(p.selection)}</div>`;
             });
             html += `</div>`;
           }
@@ -859,7 +927,7 @@
             html += `<div class="history-category ${dividerClass}">Others</div><div class="history-picks-list">`;
             otherPicks.forEach(p => {
               const resClass = p.result ? `res-${p.result}` : 'res-pending';
-              html += `<div class="history-pick-item ${resClass}"><strong>${p.players?.initials || '??'}:</strong>&nbsp;${p.selection}</div>`;
+              html += `<div class="history-pick-item ${resClass}"><span class="pick-who">${esc(p.players?.initials || '??')}</span>${esc(p.selection)}</div>`;
             });
             html += `</div>`;
           }
@@ -875,8 +943,23 @@
       container.innerHTML = html;
 
       const toggleBtn = document.getElementById('toggle-weeks-btn');
+      let expanded = false;
+      const setExpanded = (value) => {
+        expanded = value;
+        document.querySelectorAll('.collapsed-week').forEach(el => { el.style.display = expanded ? 'block' : 'none'; });
+        if (toggleBtn) toggleBtn.textContent = expanded ? 'Show Recent Only' : `Show All ${weeks.length} Weeks`;
+      };
+      document.querySelectorAll('.week-tile').forEach(tile => {
+        tile.addEventListener('click', (e) => {
+          const target = document.getElementById(`week-card-${tile.dataset.week}`);
+          if (!target) return;
+          e.preventDefault();
+          if (target.classList.contains('collapsed-week') && !expanded) setExpanded(true);
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          history.replaceState(null, '', `#week-card-${tile.dataset.week}`);
+        });
+      });
       if (toggleBtn) {
-        let expanded = false;
         toggleBtn.addEventListener('click', () => {
           expanded = !expanded;
           document.querySelectorAll('.collapsed-week').forEach(el => {
