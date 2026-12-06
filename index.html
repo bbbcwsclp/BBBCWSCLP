@@ -1266,7 +1266,7 @@
       const last = weeks && weeks[0];
       if (!last) return `<div class="current-week-card"><div class="between-msg">No weeks yet this season.</div></div>`;
       const { data: picks } = await _supabase
-        .from('picks').select('*, players(initials)').eq('week_id', last.id).order('created_at', { ascending: true });
+        .from('picks').select('*, players(initials, name)').eq('week_id', last.id).order('created_at', { ascending: true });
       const list = picks || [];
       const parlay = list.filter(p => p.is_parlay === true), others = list.filter(p => !p.is_parlay);
       const chip = p => `<div class="pick-item ${p.result ? 'res-' + esc(p.result) : 'res-pending'}"><span class="pick-who">${esc(p.players?.initials || '??')}</span>${esc(p.selection)}</div>`;
@@ -1280,7 +1280,7 @@
         // The title game: no parlay, just the two picks and who won it.
         const champ = list.find(p => p.result === 'W');
         html += `<div class="between-title">Playoff · Week ${last.week_number}</div>`;
-        if (champ) html += `<div class="season-over-title">${esc(champ.players?.initials || '??')} wins ${last.season ? `the ${last.season} title` : 'the title'}.</div>`;
+        if (champ) html += `<div class="season-over-title">${esc(champ.players?.name || champ.players?.initials || "??")} wins ${last.season ? `the ${last.season} belt` : "the belt"}.</div>`;
         html += `<div class="picks-group">${list.map(chip).join('')}</div>`;
         html += `<div class="between-links"><a href="halloffame.html">Hall of Fame</a><a href="standings.html">Final standings</a></div>`;
         html += `</div></div>`;
