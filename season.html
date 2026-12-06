@@ -847,6 +847,7 @@
       `;
 
       // weeksAscending (chronological order) is used below for the jump nav
+      const PLAYOFF_WEEK = 14; // two-player title game after Week 13
       const weeksAscending = [...weeks].sort((a, b) => a.week_number - b.week_number);
 
       html += `<div class="section-title">Week by Week</div>`;
@@ -860,7 +861,7 @@
         const hit = parlay.length > 0 && parlay.every(p => p.result === 'W');
         const cls = ww + wl + wd === 0 ? 'ws-none' : (ww > wl ? 'ws-up' : (wl > ww ? 'ws-down' : 'ws-even'));
         html += `<a href="#week-card-${w.week_number}" class="week-tile ${cls} ${hit ? 'ws-hit' : ''}" data-week="${w.week_number}" title="Week ${w.week_number}${hit ? ', parlay hit' : ''}">
-          <span class="wt-num">W${w.week_number}</span>
+          <span class="wt-num">${w.week_number === PLAYOFF_WEEK ? 'PO' : `W${w.week_number}`}</span>
           <span class="wt-rec">${ww + wl + wd ? `${ww}–${wl}` : '—'}</span>
           ${hit ? '<span class="wt-hit">Hit</span>' : ''}
         </a>`;
@@ -903,7 +904,7 @@
         html += `
           <div class="week-history-card ${cardTintClass} ${isCollapsed ? 'collapsed-week' : ''}" id="week-card-${week.week_number}">
             <div class="week-history-card-header">
-              <span>Week ${week.week_number}${weekStatus !== 'CLOSED' ? ` (${weekStatus})` : ''}</span>
+              <span>Week ${week.week_number}${week.week_number === PLAYOFF_WEEK ? ' · Playoff' : ''}${weekStatus !== 'CLOSED' ? ` (${weekStatus})` : ''}</span>
               ${decidedWeekPicks.length > 0 ? `<span class="week-summary-badge ${badgeClass}">${weekW}–${weekL}${weekD ? `–${weekD}` : ''}</span>` : ''}
               ${parlayOutcome}
             </div>
@@ -924,7 +925,7 @@
 
           if (otherPicks.length > 0) {
             const dividerClass = parlayPicks.length > 0 ? 'history-category-divider' : '';
-            html += `<div class="history-category ${dividerClass}">Others</div><div class="history-picks-list">`;
+            html += `<div class="history-category ${dividerClass}">${week.week_number === PLAYOFF_WEEK ? 'Title game' : 'Others'}</div><div class="history-picks-list">`;
             otherPicks.forEach(p => {
               const resClass = p.result ? `res-${p.result}` : 'res-pending';
               html += `<div class="history-pick-item ${resClass}"><span class="pick-who">${esc(p.players?.initials || '??')}</span>${esc(p.selection)}</div>`;

@@ -1243,6 +1243,7 @@
     // The league plays Week 0 through Week 13. After that there's no next
     // week, so the page points to next season instead.
     const FINAL_WEEK = 13;
+    const PLAYOFF_WEEK = 14; // two-player title game after the regular season
 
     function renderSeasonOver(season) {
       const next = season ? season + 1 : null;
@@ -1250,7 +1251,7 @@
         <div class="upcoming-preview-card">
           <div class="upcoming-preview-header"><span>Next season</span><span>${next ? `${next} · Week 0` : 'Week 0'}</span></div>
           <div class="season-over-title">That's the season.</div>
-          <p class="season-over-text">Week ${FINAL_WEEK} was the last week${season ? ` of ${season}` : ''}. Picks start again with Week 0 next fall.</p>
+          <p class="season-over-text">${season ? `The ${season} season is done` : 'The season is done'}. Picks start again with Week 0 next fall.</p>
           <div class="between-links"><a href="standings.html">Final standings</a><a href="halloffame.html">Hall of Fame</a></div>
         </div>`;
     }
@@ -1275,6 +1276,16 @@
         ? `<div class="current-week-card-header week-headline"><span>${last.season ? `${last.season} season` : 'Season'}</span><span class="headline-note">Final</span></div>`
         : `<div class="current-week-card-header week-headline"><span>Week ${last.week_number + 1}</span><span class="headline-note">Not open yet</span></div>`;
       html += `<div class="current-week-card-body">`;
+      if (last.week_number === PLAYOFF_WEEK) {
+        // The title game: no parlay, just the two picks and who won it.
+        const champ = list.find(p => p.result === 'W');
+        html += `<div class="between-title">Playoff · Week ${last.week_number}</div>`;
+        if (champ) html += `<div class="season-over-title">${esc(champ.players?.initials || '??')} wins ${last.season ? `the ${last.season} title` : 'the title'}.</div>`;
+        html += `<div class="picks-group">${list.map(chip).join('')}</div>`;
+        html += `<div class="between-links"><a href="halloffame.html">Hall of Fame</a><a href="standings.html">Final standings</a></div>`;
+        html += `</div></div>`;
+        return html;
+      }
       html += `<div class="between-title">${seasonDone ? 'Final week' : 'Last week'} · Week ${last.week_number}</div>`;
       html += renderScoreboard(parlay, others, 'result');
       if (parlay.length) html += `<div class="category-title">Parlay</div><div class="picks-group">${parlay.map(chip).join('')}</div>`;

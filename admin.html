@@ -564,6 +564,7 @@
             <option value="11">Week 11</option>
             <option value="12">Week 12</option>
             <option value="13">Week 13</option>
+            <option value="14">Week 14 (playoff)</option>
           </select>
         </div>
         <div class="form-group">
@@ -671,7 +672,8 @@
     // belong to the season that started the year before.
     function seasonForDate(d) { return d.getMonth() >= 6 ? d.getFullYear() : d.getFullYear() - 1; }
     const SEASON = seasonForDate(new Date());
-    // The league plays Week 0 through Week 13.
+    // The regular season is Week 0 through Week 13. Week 14 is a playoff
+    // between two players, set up by hand in step 1, never created automatically.
     const MAX_WEEK = 13;
 
     // Shows a result under an action. items become a list under the text.
